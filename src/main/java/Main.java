@@ -12,8 +12,12 @@ import Service.UserService;
 import UI.UI;
 import VE.*;
 
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -29,7 +33,18 @@ public class Main {
 
         // un singur repository per tip, partajat de toate service-urile
         try {
+            Properties props = new Properties();
+            try (InputStream in = Main.class.getClassLoader().getResourceAsStream("config.properties")) {
+                if (in == null)
+                    throw new RuntimeException("config.properties nu e pe classpath");
+                props.load(in);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+            int pageSize = Integer.parseInt(props.getProperty("page.size", "5"));
+
             RepositoryFactory factory = new RepositoryFactory();
+
 
             //! joaca de la LAB 4 aici
             //TODO mutat intr-un modul separat
@@ -58,6 +73,7 @@ public class Main {
             FriendshipService friendshipService = new FriendshipService(friendshipRepo, userRepo);
             NetworkService networkService = new NetworkService(userRepo, friendshipRepo);
 
+            /**
             System.out.println("useri incarcati: " + userRepo.findAll().size());
 
             //! joaca de la LAB 4 aici - predicate
@@ -71,7 +87,9 @@ public class Main {
             System.out.println("Toti cu yahoo:");
             List<User> yahooisti = userRepo.findAll(UserCriteria::emailYahoo);
             yahooisti.forEach(System.out::println);
-            new UI(userService, friendshipService, networkService).run();
+            **/
+
+            new UI(userService, friendshipService, networkService, pageSize).run();
 
         } catch (RepositoryException e){
             System.out.println("Repo Eroare! " + e);

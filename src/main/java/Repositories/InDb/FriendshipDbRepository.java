@@ -3,6 +3,7 @@ package Repositories.InDb;
 import Domain.Friendship;
 import Domain.Tuple;
 import Domain.User;
+import Repositories.FriendsPageRepository;
 import Repositories.RepoInterface;
 import VE.RepositoryException;
 import VE.Validator;
@@ -14,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class FriendshipDbRepository implements RepoInterface<Tuple<Integer, Integer>, Friendship> {
+public class FriendshipDbRepository implements RepoInterface<Tuple<Integer, Integer>, Friendship>, FriendsPageRepository {
     private final Validator<Friendship> validator;
     private final String url;
     private final String user;
@@ -138,6 +139,7 @@ public class FriendshipDbRepository implements RepoInterface<Tuple<Integer, Inte
      * @throws IllegalArgumentException if userId is null, page number is negative or page size is not positive
      * @throws RepositoryException if a database error occurs
      */
+    @Override
     public Page<User> findFriendsOnPage(Integer userId, Pageable pageable) {
         if (userId == null) throw new IllegalArgumentException("userId must not be null");
         if (pageable.getPageNumber() < 0 || pageable.getPageSize() <= 0) {

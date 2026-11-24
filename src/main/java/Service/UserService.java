@@ -3,8 +3,11 @@ import Domain.Entity;
 import Domain.Friendship;
 import Domain.Tuple;
 import Domain.User;
+import Repositories.PageRepository;
 import Repositories.RepoInterface;
 import VE.*;
+import util.paging.Page;
+import util.paging.Pageable;
 
 import java.util.Comparator;
 import java.util.List;
@@ -120,5 +123,20 @@ public class UserService {
                 .forEach(friendshipRepo::delete);
 
         userRepo.delete(id);
+    }
+
+    /**
+     * Returns one page of users. Works only with a database repository.
+     *
+     * @param pageable page number (zero-based) and page size
+     * @return the users on the requested page and the total number of users
+     * @throws UnsupportedOperationException if the repository does not support paging
+     * @throws IllegalArgumentException if pageable is null
+     */
+    public Page<User> getUsersPage(Pageable pageable) {
+        if (pageable == null) throw new IllegalArgumentException("pageable must not be null");
+        if (!(userRepo instanceof PageRepository<Integer, User> pageRepo))
+            throw new UnsupportedOperationException("Paging is available only for DATABASE repositories");
+        return pageRepo.findAllOnPage(pageable);
     }
 }

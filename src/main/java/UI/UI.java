@@ -6,10 +6,12 @@ import Service.NetworkService;
 import Service.UserService;
 import VE.RepositoryException;
 import VE.ValidationException;
+import util.paging.Page;
+import util.paging.Pageable;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Scanner;
+import java.util.function.Function;
 
 /**
  * Interfața în consolă a aplicației. Afișează un meniu, citește datele
@@ -26,15 +28,18 @@ public class UI {
     /** Citirea de la tastatură. */
     private final Scanner in = new Scanner(System.in);
 
+    private final int pageSize;
     /**
-     * @param u service-ul userilor
-     * @param f service-ul prieteniilor
-     * @param n service-ul rețelei
+     * @param u        service-ul userilor
+     * @param f        service-ul prieteniilor
+     * @param n        service-ul rețelei
+     * @param pageSize
      */
-    public UI(UserService u, FriendshipService f, NetworkService n) {
+    public UI(UserService u, FriendshipService f, NetworkService n, int pageSize) {
         this.userService = u;
         this.friendshipService = f;
         this.networkService = n;
+        this.pageSize = pageSize;
     }
 
     /**
@@ -50,6 +55,8 @@ public class UI {
         System.out.println("4. Șterge prietenie");
         System.out.println("5. Număr comunități");
         System.out.println("6. Cea mai mare comunitate");
+        System.out.println("7. Useri pe pagini");
+        System.out.println("8. Prietenii unui user pe pagini");
         System.out.println("0. Ieșire");
         System.out.print("Alege: ");
     }
@@ -118,6 +125,8 @@ public class UI {
                     case "5" -> System.out.println("Număr comunități: "
                             + networkService.numberOfCommunities());
                     case "6" -> showBiggestCommunity();
+                    case "7" -> showUsersPaged();
+                    case "8" -> showFriendsPaged();
                     case "0" -> {
                         System.out.println("La revedere!");
                         System.out.flush();
@@ -168,5 +177,50 @@ public class UI {
 //        for (User u : community) {
 //            System.out.println(" - " + u.getUsername());
 //        }
+    }
+
+    /**
+     * Generic pager: shows pages and handles next / previous navigation.
+     *
+     * @param title  header shown above each page
+     * @param loader function that loads the requested page
+     */
+    private void browse(String title, Function<Pageable, Page<User>> loader) {
+        int paginaCurenta = 0;
+        while (true) {
+            Page<User> result = loader.apply(new Pageable(paginaCurenta, pageSize)); //elementele paginii + totalul din tabelă
+            int nrTotalElemente = result.getTotalNumberOfElements();
+            int nrTotalPaginiAfisate = Math.max(1, (nrTotalElemente + pageSize - 1) / pageSize); //nr nrTotalElemente de pagini accesibile
+
+            if (paginaCurenta > nrTotalPaginiAfisate - 1) {
+                paginaCurenta = nrTotalPaginiAfisate - 1;
+                continue;
+            }
+
+            System.out.println("--- " + title + " ---");
+            if (nrTotalElemente == 0) System.out.println("(nicio intrare)");
+            result.getElementsOnPage().forEach(System.out::println);
+            System.out.println("Pagina " + (paginaCurenta + 1) + " din " + nrTotalPaginiAfisate);
+            System.out.print("[n]ext / [p]rev / [q]uit: ");
+
+            String cmd = in.nextLine().trim().toLowerCase();
+            switch (cmd) {
+                case "n" -> { if (paginaCurenta < nrTotalPaginiAfisate - 1) paginaCurenta++; else System.out.println("Ultima pagina."); }
+                case "p" -> { if (paginaCurenta > 0) paginaCurenta--; else System.out.println("Prima pagina."); }
+                case "q" -> { return; }
+                default -> System.out.println("Comanda necunoscuta.");
+            }
+        }
+    }
+
+    /** Shows all users, page by page. */
+    private void showUsersPaged() {
+        browse("Utilizatori", userService::getUsersPage);
+    }
+
+    /** Asks for a user id and shows that user's friends, page by page. */
+    private void showFriendsPaged() {
+        int id = readInt("Id user");
+        browse("Prietenii userului " + id, p -> friendshipService.getFriendsPage(id, p));
     }
 }

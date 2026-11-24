@@ -3,8 +3,11 @@ package Service;
 import Domain.Friendship;
 import Domain.Tuple;
 import Domain.User;
+import Repositories.FriendsPageRepository;
 import Repositories.RepoInterface;
 import VE.*;
+import util.paging.Page;
+import util.paging.Pageable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -103,5 +106,21 @@ public class FriendshipService {
                     return u1.getUsername() + " - " + u2.getUsername() + "(din " + f.getFormattedDate() + ")";
                 })
                 .collect(Collectors.toList());
+    }
+    /**
+     * Returns one page of friends of a user. Works only with a database repository.
+     *
+     * @param userId   id of the user whose friends are requested
+     * @param pageable page number (zero-based) and page size
+     * @return the friends on the requested page and the total number of friends
+     * @throws ValidationException if the user does not exist
+     * @throws UnsupportedOperationException if the repository does not support paging
+     */
+    public Page<User> getFriendsPage(int userId, Pageable pageable) {
+        if (pageable == null) throw new IllegalArgumentException("pageable must not be null");
+        findUserOrThrow(userId);
+        if (!(friendshipRepo instanceof FriendsPageRepository pageRepo))
+            throw new UnsupportedOperationException("Paging is available only for DATABASE repositories");
+        return pageRepo.findFriendsOnPage(userId, pageable);
     }
 }

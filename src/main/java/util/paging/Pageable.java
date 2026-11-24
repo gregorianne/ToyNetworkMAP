@@ -13,6 +13,8 @@ public class Pageable {
      * @param pageSize number of elements per page (must be > 0)
      */
     public Pageable(int pageNumber, int pageSize) {
+        if (pageNumber < 0 || pageSize <= 0)
+            throw new IllegalArgumentException("page number must be >= 0 and page size must be > 0");
         this.pageNumber = pageNumber;
         this.pageSize = pageSize;
     }
