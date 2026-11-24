@@ -206,11 +206,11 @@ public class UserDbRepository implements PageRepository<Integer, User> {
         }
 
         List<User> users = new ArrayList<>();
-        String pageSql = "SELECT * FROM users ORDER BY id LIMIT ? OFFSET ?";
-        String countSql = "SELECT count(*) AS total FROM users";
+        String interogarePagina = "SELECT * FROM users ORDER BY id LIMIT ? OFFSET ?";
+        String interogareNumUtilizatori = "SELECT count(*) AS total FROM users";
 
         try (Connection con = DriverManager.getConnection(url, dbUser, dbPassword)) {
-            try (PreparedStatement ps = con.prepareStatement(pageSql)) {
+            try (PreparedStatement ps = con.prepareStatement(interogarePagina)) {
                 ps.setInt(1, pageable.getPageSize());
                 ps.setInt(2, pageable.getPageNumber() * pageable.getPageSize());
                 try (ResultSet rs = ps.executeQuery()) {
@@ -219,7 +219,7 @@ public class UserDbRepository implements PageRepository<Integer, User> {
             }
 
             int total = 0;
-            try (PreparedStatement ps = con.prepareStatement(countSql);
+            try (PreparedStatement ps = con.prepareStatement(interogareNumUtilizatori);
                  ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) total = rs.getInt("total");
             }

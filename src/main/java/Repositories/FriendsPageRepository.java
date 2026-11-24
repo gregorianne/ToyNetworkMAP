@@ -7,6 +7,7 @@ import util.paging.Pageable;
 /**
  * Repository that can return the friends of a user page by page.
  */
+@FunctionalInterface
 public interface FriendsPageRepository {
     /**
      * Returns one page of friends of the given user.

@@ -186,6 +186,8 @@ public class UI {
      * @param loader function that loads the requested page
      */
     private void browse(String title, Function<Pageable, Page<User>> loader) {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
         int paginaCurenta = 0;
         while (true) {
             Page<User> result = loader.apply(new Pageable(paginaCurenta, pageSize)); //elementele paginii + totalul din tabelă
