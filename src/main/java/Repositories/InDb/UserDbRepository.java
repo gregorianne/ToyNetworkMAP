@@ -32,6 +32,12 @@ public class UserDbRepository implements RepoInterface<Integer, User> {
         this.dbPassword = password;
     }
 
+    /*
+    * INTERZIS
+    * String sql = "SELECT * FROM users WHERE username = '" + username + "'";
+    * Statement st = con.createStatement();
+    * Dacă username conține instrucțiuni SQL, acestea pot modifica interogarea
+    * */
     /**
      * Returneaza un utilizator cu id-ul cerut din baza de date
      * @param id -the id of the entity to be returned
@@ -42,10 +48,11 @@ public class UserDbRepository implements RepoInterface<Integer, User> {
     public Optional<User> findOne(Integer id) {
         if (id == null) throw new IllegalArgumentException("id must not be null");
 
-        String sql = "SELECT * FROM users WHERE id = ?";
+        String sql = "SELECT * FROM users WHERE id = ?"; //'?' este un loc rezervat pt valoare
 
         //metoda prin care Java se conecteaza la PostgreSQL
         try (Connection con = DriverManager.getConnection(url, dbUser, dbPassword);
+             //obiect JDBC care permite executarea unei interogări SQL cu parametri
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setLong(1, id);
@@ -124,7 +131,7 @@ public class UserDbRepository implements RepoInterface<Integer, User> {
             ps.setString(4, entity.getLast_name());
 
             ps.executeUpdate();
-
+            //TODO return user
             return null;
 
         } catch (SQLException e) {
