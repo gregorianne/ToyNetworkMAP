@@ -1,4 +1,4 @@
-package Domain;
+package util.paging;
 
 public class Page<E> {
     private final Iterable<E> elementsOnPage;

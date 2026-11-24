@@ -120,6 +120,7 @@ public class UI {
                     case "6" -> showBiggestCommunity();
                     case "0" -> {
                         System.out.println("La revedere!");
+                        System.out.flush();
                         return;
                     }
                     default -> System.out.println("Opțiune invalidă.");

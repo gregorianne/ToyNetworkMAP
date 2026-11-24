@@ -1,4 +1,4 @@
-package Domain;
+package util.paging;
 
 /**
  * Encapsulates pagination parameters (page index and page size)

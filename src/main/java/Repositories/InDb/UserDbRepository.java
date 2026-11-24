@@ -1,10 +1,9 @@
 package Repositories.InDb;
 
-import Domain.Page;
-import Domain.Pageable;
+import util.paging.Page;
+import util.paging.Pageable;
 import Domain.User;
 import Repositories.PageRepository;
-import Repositories.RepoInterface;
 import VE.RepositoryException;
 import VE.Validator;
 
@@ -193,10 +192,12 @@ public class UserDbRepository implements PageRepository<Integer, User> {
     }
 
     /**
-     * Lab 6: extins aici
-     * Returneaza o pagina speficata de metadate
-     * @param pageable pagination metadata (page number and page size)
-     * @return pagina paramterilor specificati de obiectul pageable
+     * Returns one page of users, ordered by id.
+     *
+     * @param pageable page number (zero-based) and page size
+     * @return a page with the users on the requested page and the total number of users
+     * @throws IllegalArgumentException if page number is negative or page size is not positive
+     * @throws RepositoryException if a database error occurs
      */
     @Override
     public Page<User> findAllOnPage(Pageable pageable) {
@@ -205,61 +206,26 @@ public class UserDbRepository implements PageRepository<Integer, User> {
         }
 
         List<User> users = new ArrayList<>();
-        String pageSql = "SELECT id, username, first_name, last_name, email, birth_date FROM users ORDER BY id LIMIT ? OFFSET ?";
-        String countSql = "SELECT count(*) as total FROM users";
+        String pageSql = "SELECT * FROM users ORDER BY id LIMIT ? OFFSET ?";
+        String countSql = "SELECT count(*) AS total FROM users";
 
-        try (Connection connection = DriverManager.getConnection(this.url, this.dbUser, this.dbPassword)) {
-            try (PreparedStatement pageStatement = connection.prepareStatement(pageSql)) {
-                pageStatement.setInt(1, pageable.getPageSize());
-                pageStatement.setInt(2, pageable.getPageNumber() * pageable.getPageSize());
-
-                try (ResultSet resultSet = pageStatement.executeQuery()) {
-                    while (resultSet.next()) {
-                        Integer id = resultSet.getInt("id");
-                        String username = resultSet.getString("username");
-                        String firstName = resultSet.getString("first_name");
-                        String lastName = resultSet.getString("last_name");
-                        String email = resultSet.getString("email");
-
-                        User user = new User(username, firstName, lastName, email);
-                        users.add(user);
-                    }
+        try (Connection con = DriverManager.getConnection(url, dbUser, dbPassword)) {
+            try (PreparedStatement ps = con.prepareStatement(pageSql)) {
+                ps.setInt(1, pageable.getPageSize());
+                ps.setInt(2, pageable.getPageNumber() * pageable.getPageSize());
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) users.add(mapRow(rs));
                 }
             }
 
-            int totalCount = 0;
-            try (PreparedStatement countStatement = connection.prepareStatement(countSql);
-                 ResultSet countResult = countStatement.executeQuery()) {
-                if (countResult.next()) {
-                    totalCount = countResult.getInt("total");
-                }
+            int total = 0;
+            try (PreparedStatement ps = con.prepareStatement(countSql);
+                 ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) total = rs.getInt("total");
             }
-
-            return new Page<>(users, totalCount);
-        }
-
-        catch (SQLException e) {
-            throw new RepositoryException("database error while fetching paginated users: " + e.getMessage(), e);
+            return new Page<>(users, total);
+        } catch (SQLException e) {
+            throw new RepositoryException("Eroare la findAllOnPage din UserDbRepository: " + e.getMessage(), e);
         }
     }
-
-//    @Override
-//    public List<User> findAll() {
-//        throw new UnsupportedOperationException("UserDbRepository.findAll - laboratorul 6");
-//    }
-//
-//    @Override
-//    public User save(User entity) {
-//        throw new UnsupportedOperationException("UserDbRepository.save - laboratorul 6");
-//    }
-//
-//    @Override
-//    public User delete(Integer id) {
-//        throw new UnsupportedOperationException("UserDbRepository.delete - laboratorul 6");
-//    }
-//
-//    @Override
-//    public User update(User entity) {
-//        throw new UnsupportedOperationException("UserDbRepository.update - laboratorul 6");
-//    }
 }

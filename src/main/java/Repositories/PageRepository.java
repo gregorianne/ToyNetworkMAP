@@ -1,8 +1,8 @@
 package Repositories;
 
 import Domain.Entity;
-import Domain.Page;
-import Domain.Pageable;
+import util.paging.Page;
+import util.paging.Pageable;
 
 /**
  * Extension of {@link RepoInterface} that supports paginated retrieval of entities
