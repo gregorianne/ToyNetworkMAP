@@ -1,6 +1,9 @@
 package Repositories.InDb;
 
+import Domain.Page;
+import Domain.Pageable;
 import Domain.User;
+import Repositories.PageRepository;
 import Repositories.RepoInterface;
 import VE.RepositoryException;
 import VE.Validator;
@@ -13,7 +16,8 @@ import java.util.Optional;
 /**
  * Schelet pentru repo din baza de date
  */
-public class UserDbRepository implements RepoInterface<Integer, User> {
+//public class UserDbRepository implements RepoInterface<Integer, User> {
+public class UserDbRepository implements PageRepository<Integer, User> {
     private final Validator<User> validator;
     private final String url;
     private final String dbUser;
@@ -185,6 +189,57 @@ public class UserDbRepository implements RepoInterface<Integer, User> {
             return rows == 0 ? entity : null;
         } catch (SQLException e) {
             throw new RepositoryException("Eroare la update din UserDbRepository", e);
+        }
+    }
+
+    /**
+     * Lab 6: extins aici
+     * Returneaza o pagina speficata de metadate
+     * @param pageable pagination metadata (page number and page size)
+     * @return pagina paramterilor specificati de obiectul pageable
+     */
+    @Override
+    public Page<User> findAllOnPage(Pageable pageable) {
+        if (pageable.getPageNumber() < 0 || pageable.getPageSize() <= 0) {
+            throw new IllegalArgumentException("page number must be >= 0 and page size must be > 0");
+        }
+
+        List<User> users = new ArrayList<>();
+        String pageSql = "SELECT id, username, first_name, last_name, email, birth_date FROM users ORDER BY id LIMIT ? OFFSET ?";
+        String countSql = "SELECT count(*) as total FROM users";
+
+        try (Connection connection = DriverManager.getConnection(this.url, this.dbUser, this.dbPassword)) {
+            try (PreparedStatement pageStatement = connection.prepareStatement(pageSql)) {
+                pageStatement.setInt(1, pageable.getPageSize());
+                pageStatement.setInt(2, pageable.getPageNumber() * pageable.getPageSize());
+
+                try (ResultSet resultSet = pageStatement.executeQuery()) {
+                    while (resultSet.next()) {
+                        Integer id = resultSet.getInt("id");
+                        String username = resultSet.getString("username");
+                        String firstName = resultSet.getString("first_name");
+                        String lastName = resultSet.getString("last_name");
+                        String email = resultSet.getString("email");
+
+                        User user = new User(username, firstName, lastName, email);
+                        users.add(user);
+                    }
+                }
+            }
+
+            int totalCount = 0;
+            try (PreparedStatement countStatement = connection.prepareStatement(countSql);
+                 ResultSet countResult = countStatement.executeQuery()) {
+                if (countResult.next()) {
+                    totalCount = countResult.getInt("total");
+                }
+            }
+
+            return new Page<>(users, totalCount);
+        }
+
+        catch (SQLException e) {
+            throw new RepositoryException("database error while fetching paginated users: " + e.getMessage(), e);
         }
     }
 

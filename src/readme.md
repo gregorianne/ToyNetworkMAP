@@ -82,3 +82,15 @@ Service foloseste obiecte generice cu interfata RepoInterface, nu repo-uri speci
 - Generarea automată a ID-urilor utilizatorilor de către baza de date.
 - Configurarea tipului de repository prin `config.properties` (`DATABASE`, `FILE`, `MEMORY`).
 - Tratarea erorilor SQL prin `RepositoryException` și afișarea mesajelor corespunzătoare în UI.
+
+# LAB6:
+## Săptămâna 9
+- Adaugat clasele Page, Pageable, PageRepository:
+  - Page: Efectiv o pagina: continte elementele de pe acea pagina si cate sunt in TOTAL
+  - Pageable: Atributele unei pagini: numarul ei si cate elemente sunt pe o singura pagina (pagination metadata (page number and page size))
+  - PageRepository: adauga functia de gasire a elementelor pe o anumita pagina. primeste un obiect Pageable si returneaza un Page
+
+# LAB7:
+## Săptămâna 10
+- Adaugat JavaFX
+
