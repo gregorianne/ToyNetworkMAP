@@ -26,14 +26,21 @@
         </TableView>
     </center>
     <bottom>
-        <HBox alignment="CENTER" spacing="10">
+        <VBox spacing="8">
             <padding>
                 <Insets top="10"/>
             </padding>
-            <Button fx:id="previousButton" text="Previous" onAction="#onPrevious"/>
-            <Label fx:id="pageLabel"/>
-            <Button fx:id="nextButton" text="Next" onAction="#onNext"/>
-        </HBox>
+            <HBox alignment="CENTER" spacing="10">
+                <Button fx:id="previousButton" text="Previous" onAction="#onPrevious"/>
+                <Label fx:id="pageLabel"/>
+                <Button fx:id="nextButton" text="Next" onAction="#onNext"/>
+            </HBox>
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Button text="Adauga" onAction="#onAddUser"/>
+                <Button fx:id="editUserButton" text="Modifica" onAction="#onEditUser"/>
+                <Button fx:id="deleteUserButton" text="Sterge" onAction="#onDeleteUser"/>
+            </HBox>
+        </VBox>
     </bottom>
     <right>
         <VBox spacing="8" prefWidth="420">

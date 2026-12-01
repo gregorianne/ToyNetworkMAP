@@ -79,6 +79,32 @@ public class UserService extends Observable {
     }
 
     /**
+     * Updates the data of an existing user. The username must stay unique.
+     *
+     * @param id         id of the user to update
+     * @param username   the new username
+     * @param email      the new email
+     * @param first_name the new first name
+     * @param last_name  the new last name
+     * @throws ValidationException if the user does not exist, the username is taken by another user
+     *                             or the new data is invalid
+     * @throws RepositoryException if the update fails in the repository
+     */
+    public void updateUser(int id, String username, String email, String first_name, String last_name) {
+        findUserOrThrow(id);
+        boolean usernameTaken = userRepo.findAll().stream()
+                .anyMatch(existing -> existing.getUsername().equals(username) && existing.getId() != id);
+        if (usernameTaken)
+            throw new ValidationException("Username-ul este deja folosit!");
+
+        User u = new User(username, email, first_name, last_name);
+        u.setId(id);
+        if (userRepo.update(u) != null)
+            throw new RepositoryException("Userul " + id + " nu a putut fi modificat");
+        notifyObservers();
+    }
+
+    /**
      * Propaga findAll si pentru straturile mai jos de repo
      * @return Lista de utilizatori din repo
      */

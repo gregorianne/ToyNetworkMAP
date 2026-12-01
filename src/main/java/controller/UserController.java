@@ -13,6 +13,10 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -24,6 +28,7 @@ import util.observer.Observer;
 import util.paging.Page;
 import util.paging.Pageable;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -90,6 +95,10 @@ public class UserController implements Observer {
     private Button nextButton;
     @FXML
     private Label pageLabel;
+    @FXML
+    private Button editUserButton;
+    @FXML
+    private Button deleteUserButton;
 
     /**
      * Configures the tables and the selection listeners. Called by FXMLLoader.
@@ -213,6 +222,8 @@ public class UserController implements Observer {
         friends.clear();
         requests.clear();
         sendButton.setDisable(currentUser == null);
+        editUserButton.setDisable(currentUser == null);
+        deleteUserButton.setDisable(currentUser == null);
         previousFriendsButton.setDisable(true);
         nextFriendsButton.setDisable(true);
         friendsPageLabel.setText("");
@@ -239,6 +250,70 @@ public class UserController implements Observer {
         boolean pending = selected != null && selected.getStatus() == FriendRequestStatus.PENDING;
         acceptButton.setDisable(!pending);
         declineButton.setDisable(!pending);
+    }
+
+    /**
+     * Opens the edit window for a new user.
+     */
+    @FXML
+    private void onAddUser() {
+        showEditUserDialog(null);
+    }
+
+    /**
+     * Opens the edit window for the selected user.
+     */
+    @FXML
+    private void onEditUser() {
+        if (currentUser == null) {
+            MessageAlert.showError(ownerStage(), "Selecteaza un user din tabel!");
+            return;
+        }
+        showEditUserDialog(currentUser);
+    }
+
+    /**
+     * Deletes the selected user after the user confirms.
+     */
+    @FXML
+    private void onDeleteUser() {
+        if (currentUser == null) {
+            MessageAlert.showError(ownerStage(), "Selecteaza un user din tabel!");
+            return;
+        }
+        if (!MessageAlert.showConfirmation(ownerStage(),
+                "Sigur stergi userul " + currentUser.getUsername() + "?")) return;
+        try {
+            userService.deleteUser(currentUser.getId());
+        } catch (ValidationException | RepositoryException | IllegalArgumentException e) {
+            MessageAlert.showError(ownerStage(), e.getMessage());
+        }
+    }
+
+    /**
+     * Opens the modal window for adding or modifying a user.
+     *
+     * @param user the user to modify, or null to add a new one
+     */
+    private void showEditUserDialog(User user) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/edit-user-view.fxml"));
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle(user == null ? "Adauga user" : "Modifica user");
+            dialogStage.initModality(Modality.WINDOW_MODAL);
+            dialogStage.initOwner(ownerStage());
+            dialogStage.setScene(new Scene(loader.load()));
+
+            EditUserController editController = loader.getController();
+            editController.setService(userService, dialogStage, user);
+            dialogStage.showAndWait();
+        } catch (IOException e) {
+            MessageAlert.showError(ownerStage(), "Fereastra de editare nu a putut fi deschisa: " + e.getMessage());
+        }
+    }
+
+    private Stage ownerStage() {
+        return (Stage) userTable.getScene().getWindow();
     }
 
     @FXML
@@ -278,6 +353,8 @@ public class UserController implements Observer {
             userTable.getSelectionModel().clearSelection();
             if (users.contains(currentUser)) {
                 userTable.getSelectionModel().select(currentUser);
+                // take the fresh object, so an edited user does not keep its old data
+                currentUser = userTable.getSelectionModel().getSelectedItem();
             } else {
                 currentUser = null;
             }
