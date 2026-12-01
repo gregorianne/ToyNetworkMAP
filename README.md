@@ -97,7 +97,7 @@ Service foloseste obiecte generice cu interfata RepoInterface, nu repo-uri speci
   - pluginul `org.openjfx.javafxplugin` în `build.gradle.kts`, cu modulele `javafx.controls` și `javafx.fxml`
   - `module-info.java` configurat ca în demogui (`opens controller to javafx.fxml`, `opens Domain to javafx.base`)
   - ferestrele sunt în fișiere `.fxml` (`users-view.fxml`, `edit-user-view.fxml`)
-- **MVC + Observer:**
+- **MVC si Observer:**
   - `StartApplication` construiește repository-urile prin `RepositoryFactory`, apoi service-urile, și le dă controller-ului prin setter (`setServices`)
   - controllerele apelează doar service-ul, nu conțin SQL
   - `UserService` și `CererePrietenieService` extind `Observable`; `UserController` implementează `Observer` și reîncarcă `ObservableList`-urile la fiecare modificare
