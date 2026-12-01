@@ -1,30 +1,79 @@
 package controller;
 
+import Domain.CererePrietenie;
+import Domain.FriendRequestStatus;
+import Domain.Friendship;
 import Domain.User;
+import Service.CererePrietenieService;
+import Service.FriendshipService;
 import Service.UserService;
 import VE.RepositoryException;
+import VE.ValidationException;
+import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.util.StringConverter;
+import util.observer.Observer;
 import util.paging.Page;
 import util.paging.Pageable;
 
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 /**
- * Controller of the main window: shows the users page by page.
+ * Controller of the main window: users, friends of the selected user and received requests.
  */
-public class UserController {
+public class UserController implements Observer {
 
     private final ObservableList<User> users = FXCollections.observableArrayList();
 
+    private final ObservableList<User> friends = FXCollections.observableArrayList();
+    private final ObservableList<CererePrietenie> requests = FXCollections.observableArrayList();
+
     private UserService userService;
+    private FriendshipService friendshipService;
+    private CererePrietenieService requestService;
+    private Map<Integer, String> usernames = Map.of();
+    private User currentUser;
+    private int friendsPage = 0;
+    private boolean reloadingUsers = false;
     private int pageSize;
     private int currentPage = 0;
 
+    @FXML
+    private TableView<User> friendTable;
+    @FXML
+    private TableColumn<User, String> friendUsernameColumn;
+    @FXML
+    private Button previousFriendsButton;
+    @FXML
+    private Button nextFriendsButton;
+    @FXML
+    private Label friendsPageLabel;
+    @FXML
+    private ComboBox<User> receiverBox;
+    @FXML
+    private Button sendButton;
+    @FXML
+    private TableView<CererePrietenie> requestTable;
+    @FXML
+    private TableColumn<CererePrietenie, String> senderColumn;
+    @FXML
+    private TableColumn<CererePrietenie, String> statusColumn;
+    @FXML
+    private TableColumn<CererePrietenie, String> dateColumn;
+    @FXML
+    private Button acceptButton;
+    @FXML
+    private Button declineButton;
     @FXML
     private TableView<User> userTable;
     @FXML
@@ -43,7 +92,7 @@ public class UserController {
     private Label pageLabel;
 
     /**
-     * Binds the columns to the User getters. Called by FXMLLoader.
+     * Configures the tables and the selection listeners. Called by FXMLLoader.
      */
     @FXML
     private void initialize() {
@@ -52,18 +101,144 @@ public class UserController {
         firstNameColumn.setCellValueFactory(new PropertyValueFactory<>("first_name"));
         lastNameColumn.setCellValueFactory(new PropertyValueFactory<>("last_name"));
         userTable.setItems(users);
+
+        friendUsernameColumn.setCellValueFactory(new PropertyValueFactory<>("username"));
+        friendTable.setItems(friends);
+
+        senderColumn.setCellValueFactory(cell ->
+                new ReadOnlyStringWrapper(usernames.get(cell.getValue().getFrom())));
+        statusColumn.setCellValueFactory(cell ->
+                new ReadOnlyStringWrapper(cell.getValue().getStatus().name()));
+        dateColumn.setCellValueFactory(cell ->
+                new ReadOnlyStringWrapper(cell.getValue().getDate().format(Friendship.DISPLAY_FORMAT)));
+        requestTable.setItems(requests);
+
+        receiverBox.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(User user) {
+                return user == null ? "" : user.getUsername();
+            }
+
+            @Override
+            public User fromString(String text) {
+                return null;
+            }
+        });
+
+        userTable.getSelectionModel().selectedItemProperty().addListener((observable, old, selected) -> {
+            if (reloadingUsers) return;
+            currentUser = selected;
+            friendsPage = 0;
+            loadCurrentUserData();
+        });
+        requestTable.getSelectionModel().selectedItemProperty()
+                .addListener((observable, old, selected) -> updateAnswerButtons());
     }
 
     /**
-     * Sets the service and loads the first page.
+     * Sets the services, subscribes to their changes and loads the data.
      *
-     * @param userService the user service
-     * @param pageSize    number of users per page
+     * @param userService       the user service
+     * @param friendshipService the friendship service
+     * @param requestService    the friend request service
+     * @param pageSize          number of rows per page
      */
-    public void setService(UserService userService, int pageSize) {
+    public void setServices(UserService userService, FriendshipService friendshipService,
+                            CererePrietenieService requestService, int pageSize) {
         this.userService = userService;
+        this.friendshipService = friendshipService;
+        this.requestService = requestService;
         this.pageSize = pageSize;
+        userService.addObserver(this);
+        requestService.addObserver(this);
+        update();
+    }
+
+    @Override
+    public void update() {
         loadPage();
+        loadCurrentUserData();
+    }
+
+    @FXML
+    private void onPreviousFriends() {
+        friendsPage--;
+        loadCurrentUserData();
+    }
+
+    @FXML
+    private void onNextFriends() {
+        friendsPage++;
+        loadCurrentUserData();
+    }
+
+    @FXML
+    private void onSendRequest() {
+        User receiver = receiverBox.getValue();
+        if (currentUser == null || receiver == null) {
+            MessageAlert.showError(null, "Selecteaza un user din tabel si un destinatar!");
+            return;
+        }
+        try {
+            requestService.sendRequest(currentUser.getId(), receiver.getId());
+        } catch (ValidationException | RepositoryException | IllegalArgumentException e) {
+            MessageAlert.showError(null, e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onAccept() {
+        answer(true);
+    }
+
+    @FXML
+    private void onDecline() {
+        answer(false);
+    }
+
+    private void answer(boolean approve) {
+        CererePrietenie request = requestTable.getSelectionModel().getSelectedItem();
+        if (currentUser == null || request == null) return;
+        try {
+            requestService.respond(request.getId(), currentUser.getId(), approve);
+        } catch (ValidationException | RepositoryException | IllegalArgumentException e) {
+            MessageAlert.showError(null, e.getMessage());
+        }
+    }
+
+    /**
+     * Reloads the friends and the received requests of the current user.
+     */
+    private void loadCurrentUserData() {
+        friends.clear();
+        requests.clear();
+        sendButton.setDisable(currentUser == null);
+        previousFriendsButton.setDisable(true);
+        nextFriendsButton.setDisable(true);
+        friendsPageLabel.setText("");
+        updateAnswerButtons();
+        if (currentUser == null) return;
+
+        try {
+            Page<User> page = friendshipService.getFriendsPage(currentUser.getId(),
+                    new Pageable(friendsPage, pageSize));
+            int pageCount = Math.max(1, (page.getTotalNumberOfElements() + pageSize - 1) / pageSize);
+            page.getElementsOnPage().forEach(friends::add);
+            friendsPageLabel.setText("Pagina " + (friendsPage + 1) + " din " + pageCount);
+            previousFriendsButton.setDisable(friendsPage == 0);
+            nextFriendsButton.setDisable(friendsPage >= pageCount - 1);
+
+            requests.setAll(requestService.getReceivedRequests(currentUser.getId()));
+        } catch (ValidationException | RepositoryException | IllegalArgumentException e) {
+            MessageAlert.showError(null, e.getMessage());
+        }
+    }
+
+    private void updateAnswerButtons() {
+        CererePrietenie selected = requestTable.getSelectionModel().getSelectedItem();
+        boolean pending = selected != null && selected.getStatus() == FriendRequestStatus.PENDING;
+        acceptButton.setDisable(!pending);
+        declineButton.setDisable(!pending);
     }
 
     @FXML
@@ -92,8 +267,21 @@ public class UserController {
                 page = userService.getUsersPage(new Pageable(currentPage, pageSize));
             }
 
+            // keep the current user selected after the list is replaced
+            List<User> all = userService.findAll();
+            usernames = all.stream().collect(Collectors.toMap(User::getId, User::getUsername));
+            receiverBox.getItems().setAll(all);
+
+            reloadingUsers = true;
             users.clear();
             page.getElementsOnPage().forEach(users::add);
+            userTable.getSelectionModel().clearSelection();
+            if (users.contains(currentUser)) {
+                userTable.getSelectionModel().select(currentUser);
+            } else {
+                currentUser = null;
+            }
+            reloadingUsers = false;
 
             pageLabel.setText("Pagina " + (currentPage + 1) + " din " + pageCount);
             previousButton.setDisable(currentPage == 0);

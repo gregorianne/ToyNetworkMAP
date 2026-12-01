@@ -2,11 +2,13 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             fx:controller="controller.UserController">
@@ -33,4 +35,38 @@
             <Button fx:id="nextButton" text="Next" onAction="#onNext"/>
         </HBox>
     </bottom>
+    <right>
+        <VBox spacing="8" prefWidth="420">
+            <padding>
+                <Insets left="10"/>
+            </padding>
+            <Label text="Prieteni"/>
+            <TableView fx:id="friendTable" prefHeight="200">
+                <columns>
+                    <TableColumn fx:id="friendUsernameColumn" text="Username" prefWidth="380"/>
+                </columns>
+            </TableView>
+            <HBox alignment="CENTER" spacing="10">
+                <Button fx:id="previousFriendsButton" text="Previous" onAction="#onPreviousFriends"/>
+                <Label fx:id="friendsPageLabel"/>
+                <Button fx:id="nextFriendsButton" text="Next" onAction="#onNextFriends"/>
+            </HBox>
+            <HBox spacing="10">
+                <ComboBox fx:id="receiverBox" promptText="Destinatar" prefWidth="250"/>
+                <Button fx:id="sendButton" text="Trimite cerere" onAction="#onSendRequest"/>
+            </HBox>
+            <Label text="Cereri primite"/>
+            <TableView fx:id="requestTable" prefHeight="200" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="senderColumn" text="De la" prefWidth="140"/>
+                    <TableColumn fx:id="statusColumn" text="Status" prefWidth="110"/>
+                    <TableColumn fx:id="dateColumn" text="Data" prefWidth="150"/>
+                </columns>
+            </TableView>
+            <HBox alignment="CENTER_RIGHT" spacing="10">
+                <Button fx:id="declineButton" text="Decline" onAction="#onDecline"/>
+                <Button fx:id="acceptButton" text="Accept" onAction="#onAccept"/>
+            </HBox>
+        </VBox>
+    </right>
 </BorderPane>
