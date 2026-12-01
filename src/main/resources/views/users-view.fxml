@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-            fx:controller="controller.UserController">
+            fx:controller="controller.UserController" stylesheets="@style.css">
     <padding>
         <Insets top="10" right="10" bottom="10" left="10"/>
     </padding>
@@ -35,10 +35,12 @@
                 <Label fx:id="pageLabel"/>
                 <Button fx:id="nextButton" text="Next" onAction="#onNext"/>
             </HBox>
-            <HBox alignment="CENTER_LEFT" spacing="10">
-                <Button text="Adauga" onAction="#onAddUser"/>
-                <Button fx:id="editUserButton" text="Modifica" onAction="#onEditUser"/>
-                <Button fx:id="deleteUserButton" text="Sterge" onAction="#onDeleteUser"/>
+            <HBox alignment="CENTER" spacing="12">
+                <Button text="Adauga" onAction="#onAddUser" styleClass="big-button,btn-add"/>
+                <Button fx:id="editUserButton" text="Modifica" onAction="#onEditUser"
+                        styleClass="big-button,btn-edit"/>
+                <Button fx:id="deleteUserButton" text="Sterge" onAction="#onDeleteUser"
+                        styleClass="big-button,btn-delete"/>
             </HBox>
         </VBox>
     </bottom>
@@ -70,9 +72,11 @@
                     <TableColumn fx:id="dateColumn" text="Data" prefWidth="150"/>
                 </columns>
             </TableView>
-            <HBox alignment="CENTER_RIGHT" spacing="10">
-                <Button fx:id="declineButton" text="Decline" onAction="#onDecline"/>
-                <Button fx:id="acceptButton" text="Accept" onAction="#onAccept"/>
+            <HBox alignment="CENTER" spacing="12">
+                <Button fx:id="declineButton" text="Decline" onAction="#onDecline"
+                        styleClass="big-button,btn-decline"/>
+                <Button fx:id="acceptButton" text="Accept" onAction="#onAccept"
+                        styleClass="big-button,btn-accept"/>
             </HBox>
         </VBox>
     </right>

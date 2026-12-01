@@ -363,7 +363,7 @@ public class UserController implements Observer {
             pageLabel.setText("Pagina " + (currentPage + 1) + " din " + pageCount);
             previousButton.setDisable(currentPage == 0);
             nextButton.setDisable(currentPage >= pageCount - 1);
-        } catch (RepositoryException | IllegalArgumentException e) {
+        } catch (ValidationException | RepositoryException | IllegalArgumentException e) {
             MessageAlert.showError(null, e.getMessage());
         }
     }

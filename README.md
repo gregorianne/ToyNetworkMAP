@@ -93,5 +93,25 @@ Service foloseste obiecte generice cu interfata RepoInterface, nu repo-uri speci
 
 # LAB7:
 ## Săptămâna 10
-- Adaugat JavaFX
+- **JavaFX:** UI-ul de consolă a fost înlocuit cu o interfață grafică.
+  - pluginul `org.openjfx.javafxplugin` în `build.gradle.kts`, cu modulele `javafx.controls` și `javafx.fxml`
+  - `module-info.java` configurat ca în demogui (`opens controller to javafx.fxml`, `opens Domain to javafx.base`)
+  - ferestrele sunt în fișiere `.fxml` (`users-view.fxml`, `edit-user-view.fxml`)
+- **MVC + Observer:**
+  - `StartApplication` construiește repository-urile prin `RepositoryFactory`, apoi service-urile, și le dă controller-ului prin setter (`setServices`)
+  - controllerele apelează doar service-ul, nu conțin SQL
+  - `UserService` și `CererePrietenieService` extind `Observable`; `UserController` implementează `Observer` și reîncarcă `ObservableList`-urile la fiecare modificare
+- **CRUD utilizatori în GUI:**
+  - fereastra principală afișează utilizatorii într-un `TableView`, pe pagini („Pagina x din y”)
+  - Adaugă / Modifică deschid o fereastră modală separată (`EditUserController`), care primește utilizatorul selectat (`null` la adăugare), ca `EditMessageTaskController`
+  - Șterge cere confirmare (`MessageAlert.showConfirmation`)
+  - metodă nouă `UserService.updateUser`, care păstrează unicitatea username-ului
+  - tabelul și numărul de pagini se actualizează automat prin Observer
+- **Cereri de prietenie:**
+  - entitatea `CererePrietenie(id, from, to, status, date)`, cu status din enum-ul `FriendRequestStatus` (`PENDING`, `APPROVED`, `REJECTED`)
+  - tabela `friend_requests` (script în `sql/friend_requests.sql`): id generat, `from_id` / `to_id` chei străine către `users(id)` cu `ON DELETE CASCADE`
+  - `CererePrietenieDbRepository` (JDBC), creat prin `RepositoryFactory`
+  - reguli în `CererePrietenieService`: nu se trimite cerere către sine, către un prieten existent sau când există deja o cerere `PENDING` între cei doi (în orice sens); doar destinatarul răspunde, o singură dată; la `APPROVED` se salvează prietenia
+  - în GUI: utilizatorul selectat în tabel este utilizatorul curent; se afișează prietenii lui (paginat) și cererile primite, cu butoane Accept / Decline
+- **Tratarea excepțiilor:** `ValidationException`, `RepositoryException` și `IllegalArgumentException` sunt prinse în controllere și afișate cu `MessageAlert`, fără stack trace, fără catch gol și fără `catch (Exception e)`.
 

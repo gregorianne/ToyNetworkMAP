@@ -1,0 +1,67 @@
+/* ---------- Buttons ---------- */
+
+.big-button {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-pref-width: 110px;
+    -fx-pref-height: 34px;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.btn-add {
+    -fx-background-color: #2e9e4f;
+    -fx-text-fill: white;
+}
+.btn-add:hover {
+    -fx-background-color: #258541;
+}
+
+.btn-edit {
+    -fx-background-color: #2f6fd1;
+    -fx-text-fill: white;
+}
+.btn-edit:hover {
+    -fx-background-color: #255bb0;
+}
+
+.btn-delete {
+    -fx-background-color: #d64545;
+    -fx-text-fill: white;
+}
+.btn-delete:hover {
+    -fx-background-color: #b83434;
+}
+
+.btn-accept {
+    -fx-background-color: #2e9e4f;
+    -fx-text-fill: white;
+}
+.btn-accept:hover {
+    -fx-background-color: #258541;
+}
+
+/* pale red background, dark red text */
+.btn-decline {
+    -fx-background-color: #f8d7d7;
+    -fx-text-fill: #9b2222;
+}
+.btn-decline:hover {
+    -fx-background-color: #f1bcbc;
+}
+
+/* ---------- Tables: stop after the last row ---------- */
+
+/* the empty area below the last row has no background and no grid lines */
+.table-view {
+    -fx-background-color: transparent;
+}
+
+.table-row-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-row-cell:empty .table-cell {
+    -fx-border-width: 0;
+}
