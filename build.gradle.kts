@@ -18,7 +18,8 @@ java {
 }
 
 application {
-    mainClass.set("Main")
+    mainModule.set("toynetwork")
+    mainClass.set("app.StartApplication")
 }
 
 javafx {
