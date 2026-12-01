@@ -5,6 +5,8 @@ import Domain.Tuple;
 import Domain.User;
 import Factory.RepositoryFactory;
 import Repositories.RepoInterface;
+import Service.CererePrietenieService;
+import Service.FriendshipService;
 import Service.UserService;
 import VE.FriendshipValidator;
 import VE.RepositoryException;
@@ -45,13 +47,12 @@ public class StartApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         try {
-            UserService userService = createUserService();
             int pageSize = readPageSize();
 
             FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource("/views/users-view.fxml"));
-            Scene scene = new Scene(loader.load(), 700, 420);
+            Scene scene = new Scene(loader.load(), 1100, 620);
             UserController controller = loader.getController();
-            controller.setService(userService, pageSize);
+            createServices(controller, pageSize);
 
             stage.setTitle("ToyNetwork");
             stage.setScene(scene);
@@ -62,11 +63,12 @@ public class StartApplication extends Application {
     }
 
     /**
-     * Creates the user service with repositories built by the factory.
+     * Creates the services with repositories built by the factory and gives them to the controller.
      *
-     * @return the user service
+     * @param controller the main window controller
+     * @param pageSize   number of rows per page
      */
-    private UserService createUserService() {
+    private void createServices(UserController controller, int pageSize) {
         Validator<User> atSignAtEnd = user -> {
             if (user.getEmail().endsWith("@")) {
                 throw new ValidationException("Adresa de email se termina cu @! Introdu o adresa valida!");
@@ -85,7 +87,11 @@ public class StartApplication extends Application {
         RepoInterface<Tuple<Integer, Integer>, Friendship> friendshipRepo =
                 factory.createFriendshipRepository(new FriendshipValidator());
 
-        return new UserService(userRepo, friendshipRepo);
+        controller.setServices(
+                new UserService(userRepo, friendshipRepo),
+                new FriendshipService(friendshipRepo, userRepo),
+                new CererePrietenieService(factory.createFriendRequestRepository(), friendshipRepo, userRepo),
+                pageSize);
     }
 
     /**

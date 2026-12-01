@@ -1,9 +1,11 @@
 package Factory;
 
+import Domain.CererePrietenie;
 import Domain.Friendship;
 import Domain.Tuple;
 import Domain.User;
 import Repositories.*;
+import Repositories.InDb.CererePrietenieDbRepository;
 import Repositories.InDb.FriendshipDbRepository;
 import Repositories.InDb.UserDbRepository;
 import Repositories.InFile.FriendshipFileRepository;
@@ -133,6 +135,19 @@ public class RepositoryFactory {
 //                    getRequiredProperty("db.user"), getRequiredProperty("db.password"));
 //            default -> throw new RepositoryException("Tip de persistenta neimplementat: " + tip_persistenta);
 //        };
+    }
+
+    /**
+     * Creates the friend request repository. Only DATABASE persistence is supported.
+     *
+     * @return the repository
+     * @throws RepositoryException if the persistence type is not DATABASE
+     */
+    public RepoInterface<Long, CererePrietenie> createFriendRequestRepository() {
+        if (tip_persistenta != RepositoryType.DATABASE)
+            throw new RepositoryException("Cererile de prietenie merg doar cu DATABASE");
+        return new CererePrietenieDbRepository(getRequiredProperty("db.url"),
+                getRequiredProperty("db.user"), getRequiredProperty("db.password"));
     }
 
     /**

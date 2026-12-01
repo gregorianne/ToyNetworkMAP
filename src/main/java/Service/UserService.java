@@ -6,6 +6,7 @@ import Domain.User;
 import Repositories.PageRepository;
 import Repositories.RepoInterface;
 import VE.*;
+import util.observer.Observable;
 import util.paging.Page;
 import util.paging.Pageable;
 
@@ -18,7 +19,7 @@ import java.util.stream.Collectors;
  * operatii pentru useri: adăugare și ștergere.
  * Garantează unicitatea id-ului și a username-ului.
  */
-public class UserService {
+public class UserService extends Observable {
     /** Repository-ul userilor. */
     private final RepoInterface<Integer, User> userRepo;
     /** Repository-ul prieteniilor pentru a sterge si prietenii. */
@@ -74,6 +75,7 @@ public class UserService {
         //# validarea se face direct in in-memory repository
         u.setId(nextId());
         userRepo.save(u);
+        notifyObservers();
     }
 
     /**
@@ -123,6 +125,7 @@ public class UserService {
                 .forEach(friendshipRepo::delete);
 
         userRepo.delete(id);
+        notifyObservers();
     }
 
     /**
