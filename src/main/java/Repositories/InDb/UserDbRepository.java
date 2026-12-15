@@ -15,9 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Schelet pentru repo din baza de date
- */
 //public class UserDbRepository implements RepoInterface<Integer, User> {
 public class UserDbRepository implements UserPageRepository {
     private final Validator<User> validator;
