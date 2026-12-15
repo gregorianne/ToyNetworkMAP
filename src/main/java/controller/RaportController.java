@@ -25,6 +25,7 @@ import javafx.stage.Stage;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Controller of the reports window: one tab for every report (R1-R4) of the current user.
@@ -32,6 +33,8 @@ import java.util.List;
  */
 public class RaportController {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+    /** Month label on the bar chart, e.g. "Mar 2025". */
+    private static final DateTimeFormatter MONTH_FORMAT = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH);
 
     private RaportService raportService;
     private User currentUser;
@@ -160,7 +163,7 @@ public class RaportController {
 
             XYChart.Series<String, Number> series = new XYChart.Series<>();
             series.getData().setAll(luni.stream()
-                    .map(l -> new XYChart.Data<String, Number>(l.luna().toString(), l.nr()))
+                    .map(l -> new XYChart.Data<String, Number>(l.luna().format(MONTH_FORMAT), l.nr()))
                     .toList());
             luniChart.getData().setAll(List.of(series));
 
