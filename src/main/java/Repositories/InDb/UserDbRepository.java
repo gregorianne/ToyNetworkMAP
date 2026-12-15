@@ -162,9 +162,13 @@ public class UserDbRepository implements UserPageRepository {
     }
 
     /**
-     * Salveaza un nou user in baza de date
-     * @param entity entity must be not null
-     * @return null daca nu s a efectuat cu succes, entitatea daca totul e ok
+     * Saves a new user. The database generates the id, which is then set on the given entity.
+     *
+     * @param entity the user to save; must not be null
+     * @return null if the user was saved (the contract of RepoInterface.save)
+     * @throws IllegalArgumentException if entity is null
+     * @throws VE.ValidationException if the user is not valid
+     * @throws RepositoryException if a database error occurs
      */
     @Override
     public User save(User entity) {
@@ -173,7 +177,8 @@ public class UserDbRepository implements UserPageRepository {
 
         validator.validate(entity);
 
-        String sql = "INSERT INTO users (username, email, first_name, last_name) VALUES (?, ?, ?, ?)";
+        // RETURNING id: the database sends back the id it generated
+        String sql = "INSERT INTO users (username, email, first_name, last_name) VALUES (?, ?, ?, ?) RETURNING id";
 
         try (Connection con = DriverManager.getConnection(url, dbUser, dbPassword);
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -183,8 +188,10 @@ public class UserDbRepository implements UserPageRepository {
             ps.setString(3, entity.getFirst_name());
             ps.setString(4, entity.getLast_name());
 
-            ps.executeUpdate();
-            //TODO return user
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next(); // the single row with the new id
+                entity.setId(rs.getInt("id"));
+            }
             return null;
 
         } catch (SQLException e) {
