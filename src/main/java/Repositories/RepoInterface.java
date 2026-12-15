@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 /**
@@ -34,6 +35,11 @@ public interface RepoInterface<ID, Elem extends Entity<ID>> {
         return findAll().stream()
                 .filter(myFilter)
                 .collect(Collectors.toList());
+    }
+
+    //! implementare de seminar pt stream
+    default Stream<Elem> stream() { //nu pe tabele imense pt ca tot findall face sub
+        return StreamSupport.stream(findAll().spliterator(), false);
     }
 
     /**

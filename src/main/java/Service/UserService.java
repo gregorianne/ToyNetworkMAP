@@ -42,6 +42,7 @@ public class UserService extends Observable {
      * @return noul id
      */
     private int nextId() {
+        //TODO findall
         int max = userRepo
                 .findAll()
                 .stream()
@@ -64,6 +65,7 @@ public class UserService extends Observable {
      * @throws ValidationException dacă username-ul există deja sau dacă datele sunt invalide
      */
     public void addUser(String username, String email, String first_name, String last_name) {
+        //TODO findall
         userRepo.findAll()
                 .stream()
                 .filter(existing -> existing.getUsername().equals(username))
@@ -92,6 +94,7 @@ public class UserService extends Observable {
      */
     public void updateUser(int id, String username, String email, String first_name, String last_name) {
         findUserOrThrow(id);
+        //TODO findall
         boolean usernameTaken = userRepo.findAll().stream()
                 .anyMatch(existing -> existing.getUsername().equals(username) && existing.getId() != id);
         if (usernameTaken)
@@ -143,7 +146,7 @@ public class UserService extends Observable {
     public void deleteUser(int id) {
         findUserOrThrow(id);
         //nici nu mai e nevoie de o lista separata in memorie
-
+        //TODO findall
         friendshipRepo.findAll()
                 .stream()
                 .filter(f -> f.getIdUser1() == id || f.getIdUser2() == id)

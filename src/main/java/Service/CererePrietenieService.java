@@ -48,6 +48,7 @@ public class CererePrietenieService extends Observable {
             throw new ValidationException("Nu poti trimite o cerere catre tine!");
         if (friendshipRepo.findOne(Friendship.normalize(from, to)).isPresent())
             throw new ValidationException("Sunteti deja prieteni!");
+        //TODO findall
         boolean pendingExists = requestRepo.findAll().stream()
                 .filter(r -> r.getStatus() == FriendRequestStatus.PENDING)
                 .anyMatch(r -> (r.getFrom().equals(from) && r.getTo().equals(to))
@@ -88,6 +89,7 @@ public class CererePrietenieService extends Observable {
      * @return all requests received by the user, with any status
      */
     public List<CererePrietenie> getReceivedRequests(Integer userId) {
+        //TODO findall
         return requestRepo.findAll().stream()
                 .filter(r -> r.getTo().equals(userId))
                 .toList();

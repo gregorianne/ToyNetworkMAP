@@ -221,6 +221,7 @@ public class UserController implements Observer {
     private void loadCurrentUserData() {
         friends.clear();
         requests.clear();
+        //! butoanele sunt gri daca nu este un user apasat
         sendButton.setDisable(currentUser == null);
         editUserButton.setDisable(currentUser == null);
         deleteUserButton.setDisable(currentUser == null);
@@ -342,7 +343,7 @@ public class UserController implements Observer {
                 page = userService.getUsersPage(new Pageable(currentPage, pageSize));
             }
 
-            // keep the current user selected after the list is replaced
+            //TODO findAll!!
             List<User> all = userService.findAll();
             usernames = all.stream().collect(Collectors.toMap(User::getId, User::getUsername));
             receiverBox.getItems().setAll(all);
