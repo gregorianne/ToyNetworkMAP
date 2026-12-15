@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -29,15 +28,29 @@ public interface RepoInterface<ID, Elem extends Entity<ID>> {
 //    }
 
     /**
+     * Returns the entities that satisfy the filter.
      *
+     * @param myFilter the condition the returned entities must satisfy; must not be null
+     * @return the matching entities (an empty list if there are none)
+     * @throws IllegalArgumentException if myFilter is null
      */
     default List<Elem> findAll(Predicate<Elem> myFilter) {
-        return findAll().stream()
-                .filter(myFilter)
-                .collect(Collectors.toList());
+        if (myFilter == null)
+            throw new IllegalArgumentException("filter must not be null");
+        //! BEFORE
+        //return findAll().stream()
+        //        .filter(myFilter)
+        //        .collect(Collectors.toList());
+        return stream().filter(myFilter).toList();
     }
 
     //! implementare de seminar pt stream
+    /**
+     * Returns a sequential stream over all the entities.
+     * Built from findAll(), so it loads everything: do not use it on large tables.
+     *
+     * @return a stream of all the entities
+     */
     default Stream<Elem> stream() { //nu pe tabele imense pt ca tot findall face sub
         return StreamSupport.stream(findAll().spliterator(), false);
     }

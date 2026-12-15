@@ -28,4 +28,12 @@ public interface UserPageRepository extends PageRepository<Integer, User> {
      * @throws RepositoryException if a database error occurs
      */
     boolean usernameTaken(String username, int exceptId);
+
+    /**
+     * Returns the largest user id.
+     *
+     * @return the largest user id, or 1000 if there are no users
+     * @throws RepositoryException if a database error occurs
+     */
+    int maxId();
 }

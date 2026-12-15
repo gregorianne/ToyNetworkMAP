@@ -42,7 +42,11 @@ public class UserService extends Observable {
      * @return noul id
      */
     private int nextId() {
-        //TODO findall
+        // the database computes the max id; no list with all the users
+        if (userRepo instanceof UserPageRepository dbuserepo)
+            return dbuserepo.maxId() + 1;
+
+        //! BEFORE (kept for MEMORY / FILE repositories)
         int max = userRepo
                 .findAll()
                 .stream()

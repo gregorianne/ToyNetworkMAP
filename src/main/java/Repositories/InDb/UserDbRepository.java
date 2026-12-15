@@ -185,6 +185,27 @@ public class UserDbRepository implements UserPageRepository {
     }
 
     /**
+     * Returns the largest user id, computed by the database.
+     *
+     * @return the largest user id, or 1000 if there are no users
+     * @throws RepositoryException if a database error occurs
+     */
+    @Override
+    public int maxId() {
+        // MAX uses the primary key index; COALESCE gives 1000 when the table is empty
+        String sql = "SELECT COALESCE(MAX(id), 1000) FROM users";
+        try (Connection con = DriverManager.getConnection(url, dbUser, dbPassword);
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            rs.next(); //singurul rand
+            return rs.getInt(1);
+        } catch (SQLException e) {
+            throw new RepositoryException(
+                    "Eroare la maxId din UserDbRepository: " + e.getMessage(), e);
+        }
+    }
+
+    /**
      * Sterge un utilizator din baza de date pe baza id-ului
      * @param id id must be not null
      * @return null daca nu s a efectuat cu succes, entitatea daca totul e ok
