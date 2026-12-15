@@ -3,23 +3,23 @@ package Service;
 import Domain.Friendship;
 import Domain.Tuple;
 import Domain.User;
-import Repositories.FriendsPageRepository;
+import Repositories.Paged.FriendsPageRepository;
 import Repositories.RepoInterface;
 import VE.*;
+import util.observer.Observable;
 import util.paging.Page;
 import util.paging.Pageable;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
  * Operatii pentru prietenii indiferent de reprezentare: adaugare si stergere.
  * Verifica regulile care depind de datele existente (useri existenti, prietenii duplicate),
  * iar forma datelor o verifica validatorul.
+ * Observers are notified after every change of the friendships.
  */
-public class FriendshipService {
+public class FriendshipService extends Observable {
     /** Repository-ul prieteniilor. */
     private final RepoInterface<Tuple<Integer, Integer>, Friendship> friendshipRepo;
     /** Repository-ul userilor (aceeasi instanta ca în UserService). */
@@ -75,7 +75,7 @@ public class FriendshipService {
         Friendship f = new Friendship(u1.getId(),
                                         u2.getId());
         if (friendshipRepo.save(f) != null) //null = succes
-            throw new ValidationException("Aceasta prietenie exista deja");
+            throw new ValidationException("Aceasta prietenie exista deja");        notifyObservers();
     }
 
     /**
@@ -90,7 +90,18 @@ public class FriendshipService {
         var u2 = findUserOrThrow(i2);
         if (friendshipRepo.delete(Friendship.normalize(u1.getId(),
                                                         u2.getId())) == null)
-            throw new ValidationException("Aceasta prietenie nu exista");
+            throw new ValidationException("Aceasta prietenie nu exista");        notifyObservers();
+    }
+
+    /**
+     * Checks whether two users are friends.
+     *
+     * @param i1 id of the first user
+     * @param i2 id of the second user
+     * @return true if the friendship exists, in any order
+     */
+    public boolean areFriends(int i1, int i2) {
+        return friendshipRepo.findOne(Friendship.normalize(i1, i2)).isPresent();
     }
 
     /**

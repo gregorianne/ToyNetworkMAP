@@ -2,8 +2,6 @@ package Service;
 
 import Domain.CererePrietenie;
 import Domain.FriendRequestStatus;
-import Domain.Friendship;
-import Domain.Tuple;
 import Domain.User;
 import Repositories.RepoInterface;
 import VE.ValidationException;
@@ -17,19 +15,19 @@ import java.util.List;
  */
 public class CererePrietenieService extends Observable {
     private final RepoInterface<Long, CererePrietenie> requestRepo;
-    private final RepoInterface<Tuple<Integer, Integer>, Friendship> friendshipRepo;
+    private final FriendshipService friendshipService;
     private final RepoInterface<Integer, User> userRepo;
 
     /**
      * @param requestRepo    repository of friend requests
-     * @param friendshipRepo repository of friendships
+     * @param friendshipService service that saves the friendships and notifies its observers
      * @param userRepo       repository of users
      */
     public CererePrietenieService(RepoInterface<Long, CererePrietenie> requestRepo,
-                                  RepoInterface<Tuple<Integer, Integer>, Friendship> friendshipRepo,
+                                  FriendshipService friendshipService,
                                   RepoInterface<Integer, User> userRepo) {
         this.requestRepo = requestRepo;
-        this.friendshipRepo = friendshipRepo;
+        this.friendshipService = friendshipService;
         this.userRepo = userRepo;
     }
 
@@ -46,7 +44,7 @@ public class CererePrietenieService extends Observable {
         requireUser(to);
         if (from.equals(to))
             throw new ValidationException("Nu poti trimite o cerere catre tine!");
-        if (friendshipRepo.findOne(Friendship.normalize(from, to)).isPresent())
+        if (friendshipService.areFriends(from, to))
             throw new ValidationException("Sunteti deja prieteni!");
         //TODO findall
         boolean pendingExists = requestRepo.findAll().stream()
@@ -77,8 +75,9 @@ public class CererePrietenieService extends Observable {
         if (request.getStatus() != FriendRequestStatus.PENDING)
             throw new ValidationException("La cerere s-a raspuns deja!");
 
-        if (approve && friendshipRepo.findOne(Friendship.normalize(request.getFrom(), request.getTo())).isEmpty())
-            friendshipRepo.save(new Friendship(request.getFrom(), request.getTo()));
+        // goes through FriendshipService, so the friendship observers are notified too
+        if (approve && !friendshipService.areFriends(request.getFrom(), request.getTo()))
+            friendshipService.addFriendship(request.getFrom(), request.getTo());
         request.setStatus(approve ? FriendRequestStatus.APPROVED : FriendRequestStatus.REJECTED);
         requestRepo.update(request);
         notifyObservers();

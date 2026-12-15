@@ -18,12 +18,11 @@ import javafx.scene.Scene;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.util.StringConverter;
 import util.observer.Observer;
 import util.paging.Page;
 import util.paging.Pageable;
@@ -64,7 +63,7 @@ public class UserController implements Observer {
     @FXML
     private Label friendsPageLabel;
     @FXML
-    private ComboBox<User> receiverBox;
+    private TextField receiverField;
     @FXML
     private Button sendButton;
     @FXML
@@ -122,18 +121,6 @@ public class UserController implements Observer {
                 new ReadOnlyStringWrapper(cell.getValue().getDate().format(Friendship.DISPLAY_FORMAT)));
         requestTable.setItems(requests);
 
-        receiverBox.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(User user) {
-                return user == null ? "" : user.getUsername();
-            }
-
-            @Override
-            public User fromString(String text) {
-                return null;
-            }
-        });
-
         userTable.getSelectionModel().selectedItemProperty().addListener((observable, old, selected) -> {
             if (reloadingUsers) return;
             currentUser = selected;
@@ -160,6 +147,7 @@ public class UserController implements Observer {
         this.pageSize = pageSize;
         userService.addObserver(this);
         requestService.addObserver(this);
+        friendshipService.addObserver(this);
         update();
     }
 
@@ -183,13 +171,16 @@ public class UserController implements Observer {
 
     @FXML
     private void onSendRequest() {
-        User receiver = receiverBox.getValue();
-        if (currentUser == null || receiver == null) {
-            MessageAlert.showError(null, "Selecteaza un user din tabel si un destinatar!");
+        String receiverName = receiverField.getText().trim();
+        if (currentUser == null || receiverName.isEmpty()) {
+            MessageAlert.showError(null, "Selecteaza un user din tabel si scrie username-ul destinatarului!");
             return;
         }
         try {
+            // the database finds the receiver; no list with all the users
+            User receiver = userService.findByUsername(receiverName);
             requestService.sendRequest(currentUser.getId(), receiver.getId());
+            receiverField.clear();
         } catch (ValidationException | RepositoryException | IllegalArgumentException e) {
             MessageAlert.showError(null, e.getMessage());
         }
@@ -240,7 +231,13 @@ public class UserController implements Observer {
             previousFriendsButton.setDisable(friendsPage == 0);
             nextFriendsButton.setDisable(friendsPage >= pageCount - 1);
 
-            requests.setAll(requestService.getReceivedRequests(currentUser.getId()));
+            List<CererePrietenie> received = requestService.getReceivedRequests(currentUser.getId());
+            // usernames only for the senders shown in the table, one findOne each
+            usernames = received.stream()
+                    .map(CererePrietenie::getFrom)
+                    .distinct()
+                    .collect(Collectors.toMap(id -> id, id -> userService.findById(id).getUsername()));
+            requests.setAll(received);
         } catch (ValidationException | RepositoryException | IllegalArgumentException e) {
             MessageAlert.showError(null, e.getMessage());
         }
@@ -342,11 +339,6 @@ public class UserController implements Observer {
                 currentPage = pageCount - 1;
                 page = userService.getUsersPage(new Pageable(currentPage, pageSize));
             }
-
-            //TODO findAll!!
-            List<User> all = userService.findAll();
-            usernames = all.stream().collect(Collectors.toMap(User::getId, User::getUsername));
-            receiverBox.getItems().setAll(all);
 
             reloadingUsers = true;
             users.clear();

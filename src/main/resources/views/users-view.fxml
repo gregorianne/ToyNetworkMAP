@@ -2,7 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
@@ -63,7 +63,7 @@
                 <Button fx:id="nextFriendsButton" text="Next" onAction="#onNextFriends"/>
             </HBox>
             <HBox spacing="10">
-                <ComboBox fx:id="receiverBox" promptText="Destinatar" prefWidth="250"/>
+                <TextField fx:id="receiverField" promptText="Username destinatar" prefWidth="250"/>
                 <Button fx:id="sendButton" text="Trimite cerere" onAction="#onSendRequest"/>
             </HBox>
             <Label text="Cereri primite" styleClass="section-title,title-requests"/>

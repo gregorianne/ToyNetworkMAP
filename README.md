@@ -100,7 +100,8 @@ Service foloseste obiecte generice cu interfata RepoInterface, nu repo-uri speci
 - **MVC si Observer:**
   - `StartApplication` construiește repository-urile prin `RepositoryFactory`, apoi service-urile, și le dă controller-ului prin setter (`setServices`)
   - controllerele apelează doar service-ul, nu conțin SQL
-  - `UserService` și `CererePrietenieService` extind `Observable`; `UserController` implementează `Observer` și reîncarcă `ObservableList`-urile la fiecare modificare
+  - `UserService`, `FriendshipService` și `CererePrietenieService` extind `Observable`; `UserController` implementează `Observer` și reîncarcă `ObservableList`-urile la fiecare modificare
+  - Service-urile sunt Observable, controller-ul e Observer. Controller-ul se abonează la fiecare service în setServices. Când un service modifică date, apelează notifyObservers(), care cheamă update() pe controller, iar acesta reîncarcă ObservableList-urile. Service-ul nu știe nimic de fereastră.
 - **CRUD utilizatori în GUI:**
   - fereastra principală afișează utilizatorii într-un `TableView`, pe pagini („Pagina x din y”)
   - Adaugă / Modifică deschid o fereastră modală separată (`EditUserController`), care primește utilizatorul selectat (`null` la adăugare), ca `EditMessageTaskController`
@@ -115,3 +116,6 @@ Service foloseste obiecte generice cu interfata RepoInterface, nu repo-uri speci
   - în GUI: utilizatorul selectat în tabel este utilizatorul curent; se afișează prietenii lui (paginat) și cererile primite, cu butoane Accept / Decline
 - **Tratarea excepțiilor:** `ValidationException`, `RepositoryException` și `IllegalArgumentException` sunt prinse în controllere și afișate cu `MessageAlert`, fără stack trace, fără catch gol și fără `catch (Exception e)`.
 
+# LAB 8 
+## Saptamana 12
+- Modificat incarcarea tuturor datelor cu findall in memorie, inlocuit cu sql 

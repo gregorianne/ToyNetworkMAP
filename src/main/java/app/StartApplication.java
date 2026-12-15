@@ -87,10 +87,11 @@ public class StartApplication extends Application {
         RepoInterface<Tuple<Integer, Integer>, Friendship> friendshipRepo =
                 factory.createFriendshipRepository(new FriendshipValidator());
 
+        FriendshipService friendshipService = new FriendshipService(friendshipRepo, userRepo);
         controller.setServices(
                 new UserService(userRepo, friendshipRepo),
-                new FriendshipService(friendshipRepo, userRepo),
-                new CererePrietenieService(factory.createFriendRequestRepository(), friendshipRepo, userRepo),
+                friendshipService,
+                new CererePrietenieService(factory.createFriendRequestRepository(), friendshipService, userRepo),
                 pageSize);
     }
 

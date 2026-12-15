@@ -1,4 +1,4 @@
-package Repositories;
+package Repositories.Paged;
 
 import Domain.User;
 import util.paging.Page;

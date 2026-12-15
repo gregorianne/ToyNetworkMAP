@@ -1,6 +1,7 @@
-package Repositories;
+package Repositories.Paged;
 
 import Domain.Entity;
+import Repositories.RepoInterface;
 import util.paging.Page;
 import util.paging.Pageable;
 

@@ -3,7 +3,7 @@ package Repositories.InDb;
 import util.paging.Page;
 import util.paging.Pageable;
 import Domain.User;
-import Repositories.PageRepository;
+import Repositories.Paged.UserPageRepository;
 import VE.RepositoryException;
 import VE.Validator;
 
@@ -16,7 +16,7 @@ import java.util.Optional;
  * Schelet pentru repo din baza de date
  */
 //public class UserDbRepository implements RepoInterface<Integer, User> {
-public class UserDbRepository implements PageRepository<Integer, User> {
+public class UserDbRepository implements UserPageRepository {
     private final Validator<User> validator;
     private final String url;
     private final String dbUser;
@@ -83,6 +83,27 @@ public class UserDbRepository implements PageRepository<Integer, User> {
      * @return Obiect User cu datele din rs
      * @throws SQLException daca datele nu sunt corecte sau altceva a intervenit
      */
+    /**
+     * Finds a user by username, with a WHERE in the database.
+     *
+     * @param username the username to look for
+     * @return the user, or Optional.empty() if no user has this username
+     * @throws RepositoryException if a database error occurs
+     */
+    @Override
+    public Optional<User> findByUsername(String username) {
+        String sql = "SELECT * FROM users WHERE username = ?";
+        try (Connection con = DriverManager.getConnection(url, dbUser, dbPassword);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, username);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? Optional.of(mapRow(rs)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw new RepositoryException("Eroare la findByUsername din UserDbRepository", e);
+        }
+    }
+
     private User mapRow(ResultSet rs) throws SQLException {
         User u = new User(
                 rs.getString("username"),

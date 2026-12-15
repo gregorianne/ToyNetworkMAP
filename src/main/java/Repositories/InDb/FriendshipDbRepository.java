@@ -3,7 +3,7 @@ package Repositories.InDb;
 import Domain.Friendship;
 import Domain.Tuple;
 import Domain.User;
-import Repositories.FriendsPageRepository;
+import Repositories.Paged.FriendsPageRepository;
 import Repositories.RepoInterface;
 import VE.RepositoryException;
 import VE.Validator;

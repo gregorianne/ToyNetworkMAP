@@ -3,8 +3,9 @@ import Domain.Entity;
 import Domain.Friendship;
 import Domain.Tuple;
 import Domain.User;
-import Repositories.PageRepository;
+import Repositories.Paged.PageRepository;
 import Repositories.RepoInterface;
+import Repositories.Paged.UserPageRepository;
 import VE.*;
 import util.observer.Observable;
 import util.paging.Page;
@@ -12,7 +13,6 @@ import util.paging.Pageable;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -155,6 +155,32 @@ public class UserService extends Observable {
 
         userRepo.delete(id);
         notifyObservers();
+    }
+
+    /**
+     * Finds a user by id.
+     *
+     * @param id the id of the user
+     * @return the user
+     * @throws ValidationException if there is no user with this id
+     */
+    public User findById(int id) {
+        return findUserOrThrow(id);
+    }
+
+    /**
+     * Finds a user by username. The search is done by the database.
+     *
+     * @param username the username to look for
+     * @return the user
+     * @throws ValidationException if no user has this username
+     * @throws UnsupportedOperationException if the repository is not a database repository
+     */
+    public User findByUsername(String username) {
+        if (!(userRepo instanceof UserPageRepository dbRepo))
+            throw new UnsupportedOperationException("Search by username is available only for DATABASE repositories");
+        return dbRepo.findByUsername(username)
+                .orElseThrow(() -> new ValidationException("Nu exista userul " + username + "!"));
     }
 
     /**
