@@ -51,7 +51,7 @@ public class CererePrietenieService extends Observable {
             throw new ValidationException("Nu poti trimite o cerere catre tine!");
         if (friendshipService.areFriends(from, to))
             throw new ValidationException("Sunteti deja prieteni!");
-        //TODO findall
+        //fixed TO DO findall
 //        boolean pendingExistsOld = requestRepo.findAll().stream()
 //                .filter(r -> r.getStatus() == FriendRequestStatus.PENDING)
 //                .anyMatch(r -> (r.getFrom().equals(from) && r.getTo().equals(to))

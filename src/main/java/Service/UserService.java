@@ -146,12 +146,12 @@ public class UserService extends Observable {
     public void deleteUser(int id) {
         findUserOrThrow(id);
         //nici nu mai e nevoie de o lista separata in memorie
-        //TODO findall
-        friendshipRepo.findAll()
-                .stream()
-                .filter(f -> f.getIdUser1() == id || f.getIdUser2() == id)
-                .map(Entity::getId)
-                .forEach(friendshipRepo::delete);
+        //fixed TO DO findall pentru ca se face deja on delete cascade
+//        friendshipRepo.findAll()
+//                .stream()
+//                .filter(f -> f.getIdUser1() == id || f.getIdUser2() == id)
+//                .map(Entity::getId)
+//                .forEach(friendshipRepo::delete);
 
         userRepo.delete(id);
         notifyObservers();
