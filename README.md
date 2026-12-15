@@ -116,6 +116,16 @@ Service foloseste obiecte generice cu interfata RepoInterface, nu repo-uri speci
   - în GUI: utilizatorul selectat în tabel este utilizatorul curent; se afișează prietenii lui (paginat) și cererile primite, cu butoane Accept / Decline
 - **Tratarea excepțiilor:** `ValidationException`, `RepositoryException` și `IllegalArgumentException` sunt prinse în controllere și afișate cu `MessageAlert`, fără stack trace, fără catch gol și fără `catch (Exception e)`.
 
-# LAB 8 
-## Saptamana 12
-- Modificat incarcarea tuturor datelor cu findall in memorie, inlocuit cu sql 
+# LAB 8
+## Săptămâna 12
+- **Date mari** (500k useri, 5.5M prietenii, 1M cereri, `sql/seed.sql`): `findAll()` + filtrare în Java înlocuite cu interogări SQL țintite (`existsPendingBetween`, `findReceivedBy`, `usernameTaken`, `maxId`, `findByIds`); ștergerea prieteniilor la ștergerea unui user o face `ON DELETE CASCADE`.
+- **Observer:** `FriendshipService` notifică și el; `respond()` salvează prietenia prin `FriendshipService`.
+- **Stream pe repository** (seminar): `RepoInterface.stream()`. Construit din `findAll()`, deci folosit doar pe MEMORY/FILE, nu pe tabelele mari.
+- **RaportService** (creat în `StartApplication`), rezultate ca record-uri în `Domain.rapoarte`, nu `Map`-uri:
+  - R1 istoric pe perioadă (`IstoricItem`), R2 top N (`UserStat`), R3 sugestii (`Sugestie`), R4 cereri pe status (`StatusStat`) și prietenii pe luni (`LunaStat`)
+  - SQL aduce doar datele din jurul userului curent, stream-urile fac calculul (`filter`, `groupingBy`, `counting`, `sorted`, `toList`)
+  - _decizie R2:_ numărarea pe 5.5M prietenii se face în SQL (`GROUP BY`, `LIMIT`); încărcarea lor în memorie pentru `groupingBy` ar contrazice cerința cu datele mari
+  - record-urile stau în `Domain`: sunt date ale domeniului folosite de repository, service și GUI; un repository nu poate depinde de stratul de deasupra lui
+- **GUI:** fereastra Rapoarte (butonul „Rapoarte”): `TabPane`, `DatePicker`, `Spinner`, `PieChart`, `BarChart`; perioadă invalidă / raport gol → `MessageAlert`.
+- **Teste:** JUnit + Mockito pentru `CererePrietenieService`, cu repository-uri mock, fără DB (8 teste). Rulare: `./gradlew cleanTest test`.
+- `UserDbRepository.save` pune pe entitate id-ul generat de DB (`RETURNING id`). 
