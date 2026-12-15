@@ -52,10 +52,12 @@ public class CererePrietenieService extends Observable {
         if (friendshipService.areFriends(from, to))
             throw new ValidationException("Sunteti deja prieteni!");
         //TODO findall
-        boolean pendingExists = requestRepo.findAll().stream()
-                .filter(r -> r.getStatus() == FriendRequestStatus.PENDING)
-                .anyMatch(r -> (r.getFrom().equals(from) && r.getTo().equals(to))
-                        || (r.getFrom().equals(to) && r.getTo().equals(from)));
+//        boolean pendingExistsOld = requestRepo.findAll().stream()
+//                .filter(r -> r.getStatus() == FriendRequestStatus.PENDING)
+//                .anyMatch(r -> (r.getFrom().equals(from) && r.getTo().equals(to))
+//                        || (r.getFrom().equals(to) && r.getTo().equals(from)));
+        //new here
+        boolean pendingExists = requestRepo.existsPendingBetween(from,to);
         if (pendingExists)
             throw new ValidationException("Exista deja o cerere in asteptare intre cei doi!");
 

@@ -115,7 +115,7 @@ public class CererePrietenieDbRepository implements CererePrietenieRepository {
 
     /**
      * Finds the requests received by a user, with a WHERE in the database, newest first.
-     * old: loaded all requests before picking a few 
+     * old: loaded all requests before picking a few
      * @param toId id of the receiver
      * @return the requests received by the user, with any status (an empty list if there are none)
      * @throws RepositoryException if a database error occurs
@@ -134,6 +134,32 @@ public class CererePrietenieDbRepository implements CererePrietenieRepository {
             }
         } catch (SQLException e) {
             throw new RepositoryException("Eroare la citirea cererilor primite: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Checks whether a PENDING request exists between two users, in any direction.
+     *
+     * @param a id of the first user
+     * @param b id of the second user
+     * @return true if a PENDING request exists from a to b or from b to a
+     */
+    @Override
+    public boolean existsPendingBetween(Integer a, Integer b) {
+        if (a == null || b == null) throw new IllegalArgumentException("User IDs must not be null");
+        String sql = "SELECT EXISTS (SELECT 1 FROM friend_requests WHERE status = 'PENDING' AND ((from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)))";
+        try (Connection con = DriverManager.getConnection(url, user, password);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, a);
+            ps.setInt(2, b);
+            ps.setInt(3, b);
+            ps.setInt(4, a);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next(); //singurul rand
+                return rs.getBoolean(1); //true sau folse
+            }
+        } catch (SQLException e) {
+            throw new RepositoryException("Eroare la verificarea cererii PENDING: " + e.getMessage(), e);
         }
     }
 

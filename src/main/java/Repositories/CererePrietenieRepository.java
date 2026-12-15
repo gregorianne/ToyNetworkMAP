@@ -17,4 +17,12 @@ public interface CererePrietenieRepository extends RepoInterface<Long, CererePri
      * @return the requests received by the user, with any status (an empty list if there are none)
      */
     List<CererePrietenie> findReceivedBy(Integer toId);
+    /**
+     * Checks whether a PENDING request exists between two users, in any direction.
+     *
+     * @param a id of the first user
+     * @param b id of the second user
+     * @return true if a PENDING request exists from a to b or from b to a
+     */
+    boolean existsPendingBetween(Integer a, Integer b);
 }
