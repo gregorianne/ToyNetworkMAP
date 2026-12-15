@@ -42,6 +42,8 @@
                             styleClass="big-button,btn-edit"/>
                     <Button fx:id="deleteUserButton" text="Sterge" onAction="#onDeleteUser"
                             styleClass="big-button,btn-delete"/>
+                    <Button fx:id="raportButton" text="Rapoarte" onAction="#onRapoarte"
+                            styleClass="big-button,btn-report"/>
                 </HBox>
             </VBox>
         </VBox>

@@ -91,3 +91,12 @@
 #requestTable .table-row-cell:filled:selected {
     -fx-background-color: -fx-selection-bar;
 }
+
+.btn-report {
+    -fx-background-color: #7a5cc4;
+    -fx-text-fill: white;
+}
+
+.btn-report:hover {
+    -fx-background-color: #64489f;
+}

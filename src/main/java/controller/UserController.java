@@ -100,6 +100,8 @@ public class UserController implements Observer {
     private Button editUserButton;
     @FXML
     private Button deleteUserButton;
+    @FXML
+    private Button raportButton;
 
     /**
      * Configures the tables and the selection listeners. Called by FXMLLoader.
@@ -227,6 +229,7 @@ public class UserController implements Observer {
         sendButton.setDisable(currentUser == null);
         editUserButton.setDisable(currentUser == null);
         deleteUserButton.setDisable(currentUser == null);
+        raportButton.setDisable(currentUser == null);
         previousFriendsButton.setDisable(true);
         nextFriendsButton.setDisable(true);
         friendsPageLabel.setText("");
@@ -318,6 +321,31 @@ public class UserController implements Observer {
             dialogStage.showAndWait();
         } catch (IOException e) {
             MessageAlert.showError(ownerStage(), "Fereastra de editare nu a putut fi deschisa: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Opens the reports window for the selected user.
+     */
+    @FXML
+    private void onRapoarte() {
+        if (currentUser == null) {
+            MessageAlert.showError(ownerStage(), "Selecteaza un user din tabel!");
+            return;
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/views/rapoarte-view.fxml"));
+            Stage raportStage = new Stage();
+            raportStage.setTitle("Rapoarte - " + currentUser.getUsername());
+            raportStage.initModality(Modality.WINDOW_MODAL);
+            raportStage.initOwner(ownerStage());
+            raportStage.setScene(new Scene(loader.load()));
+
+            RaportController raportController = loader.getController();
+            raportController.setService(raportService, currentUser, raportStage);
+            raportStage.show();
+        } catch (IOException e) {
+            MessageAlert.showError(ownerStage(), "Fereastra de rapoarte nu a putut fi deschisa: " + e.getMessage());
         }
     }
 
