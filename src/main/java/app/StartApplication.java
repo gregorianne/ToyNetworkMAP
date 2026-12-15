@@ -4,9 +4,11 @@ import Domain.Friendship;
 import Domain.Tuple;
 import Domain.User;
 import Factory.RepositoryFactory;
+import Repositories.CererePrietenieRepository;
 import Repositories.RepoInterface;
 import Service.CererePrietenieService;
 import Service.FriendshipService;
+import Service.RaportService;
 import Service.UserService;
 import VE.FriendshipValidator;
 import VE.RepositoryException;
@@ -87,12 +89,15 @@ public class StartApplication extends Application {
         RepoInterface<Tuple<Integer, Integer>, Friendship> friendshipRepo =
                 factory.createFriendshipRepository(new FriendshipValidator());
 
+        CererePrietenieRepository requestRepo = factory.createFriendRequestRepository();
+
         FriendshipService friendshipService = new FriendshipService(friendshipRepo, userRepo);
         controller.setServices(
                 new UserService(userRepo, friendshipRepo),
                 friendshipService,
-                new CererePrietenieService(factory.createFriendRequestRepository(), friendshipService, userRepo),
+                new CererePrietenieService(requestRepo, friendshipService, userRepo),
                 pageSize);
+        controller.setRaportService(new RaportService(userRepo, friendshipRepo, requestRepo));
     }
 
     /**

@@ -25,4 +25,13 @@ public interface CererePrietenieRepository extends RepoInterface<Long, CererePri
      * @return true if a PENDING request exists from a to b or from b to a
      */
     boolean existsPendingBetween(Integer a, Integer b);
+
+    /**
+     * Finds the requests sent or received by a user.
+     *
+     * @param userId id of the user
+     * @return the requests where the user is the sender or the receiver, with any status
+     *         (an empty list if there are none)
+     */
+    List<CererePrietenie> findByUser(Integer userId);
 }

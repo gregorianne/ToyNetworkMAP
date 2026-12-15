@@ -163,6 +163,32 @@ public class CererePrietenieDbRepository implements CererePrietenieRepository {
         }
     }
 
+    /**
+     * Finds the requests sent or received by a user, with a WHERE in the database.
+     *
+     * @param userId id of the user (must not be null)
+     * @return the requests where the user is the sender or the receiver (an empty list if there are none)
+     * @throws IllegalArgumentException if userId is null
+     * @throws RepositoryException if a database error occurs
+     */
+    @Override
+    public List<CererePrietenie> findByUser(Integer userId) {
+        if (userId == null) throw new IllegalArgumentException("userId must not be null");
+        String sql = "SELECT * FROM friend_requests WHERE from_id = ? OR to_id = ?";
+        try (Connection con = DriverManager.getConnection(url, user, password);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, userId);
+            ps.setLong(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                List<CererePrietenie> requests = new ArrayList<>();
+                while (rs.next()) requests.add(mapRow(rs));
+                return requests;
+            }
+        } catch (SQLException e) {
+            throw new RepositoryException("Eroare la citirea cererilor userului: " + e.getMessage(), e);
+        }
+    }
+
     private CererePrietenie mapRow(ResultSet rs) throws SQLException {
         CererePrietenie request = new CererePrietenie(
                 rs.getInt("from_id"),

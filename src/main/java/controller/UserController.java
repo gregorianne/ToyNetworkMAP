@@ -6,6 +6,7 @@ import Domain.Friendship;
 import Domain.User;
 import Service.CererePrietenieService;
 import Service.FriendshipService;
+import Service.RaportService;
 import Service.UserService;
 import VE.RepositoryException;
 import VE.ValidationException;
@@ -45,6 +46,7 @@ public class UserController implements Observer {
     private UserService userService;
     private FriendshipService friendshipService;
     private CererePrietenieService requestService;
+    private RaportService raportService;
     private Map<Integer, String> usernames = Map.of();
     private User currentUser;
     private int friendsPage = 0;
@@ -149,6 +151,15 @@ public class UserController implements Observer {
         requestService.addObserver(this);
         friendshipService.addObserver(this);
         update();
+    }
+
+    /**
+     * Sets the service used by the reports window.
+     *
+     * @param raportService the report service
+     */
+    public void setRaportService(RaportService raportService) {
+        this.raportService = raportService;
     }
 
     @Override
