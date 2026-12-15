@@ -2,7 +2,9 @@ package Repositories.InDb;
 
 import Domain.CererePrietenie;
 import Domain.FriendRequestStatus;
-import Repositories.RepoInterface;
+//! BEFORE
+//import Repositories.RepoInterface;
+import Repositories.CererePrietenieRepository;
 import VE.RepositoryException;
 
 import java.sql.Connection;
@@ -18,7 +20,9 @@ import java.util.Optional;
 /**
  * JDBC repository for friend requests (table friend_requests).
  */
-public class CererePrietenieDbRepository implements RepoInterface<Long, CererePrietenie> {
+//! BEFORE
+//public class CererePrietenieDbRepository implements RepoInterface<Long, CererePrietenie> {
+public class CererePrietenieDbRepository implements CererePrietenieRepository {
     private final String url;
     private final String user;
     private final String password;
@@ -106,6 +110,30 @@ public class CererePrietenieDbRepository implements RepoInterface<Long, CererePr
             return ps.executeUpdate() == 0 ? entity : null;
         } catch (SQLException e) {
             throw new RepositoryException("Eroare la actualizarea cererii: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Finds the requests received by a user, with a WHERE in the database, newest first.
+     * old: loaded all requests before picking a few 
+     * @param toId id of the receiver
+     * @return the requests received by the user, with any status (an empty list if there are none)
+     * @throws RepositoryException if a database error occurs
+     */
+    @Override
+    public List<CererePrietenie> findReceivedBy(Integer toId) {
+        if (toId == null) throw new IllegalArgumentException("toId must not be null");
+        String sql = "SELECT * FROM friend_requests WHERE to_id = ? ORDER BY date DESC";
+        try (Connection con = DriverManager.getConnection(url, user, password);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setLong(1, toId);
+            try (ResultSet rs = ps.executeQuery()) {
+                List<CererePrietenie> requests = new ArrayList<>();
+                while (rs.next()) requests.add(mapRow(rs));
+                return requests;
+            }
+        } catch (SQLException e) {
+            throw new RepositoryException("Eroare la citirea cererilor primite: " + e.getMessage(), e);
         }
     }
 

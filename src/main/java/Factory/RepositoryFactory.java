@@ -143,7 +143,9 @@ public class RepositoryFactory {
      * @return the repository
      * @throws RepositoryException if the persistence type is not DATABASE
      */
-    public RepoInterface<Long, CererePrietenie> createFriendRequestRepository() {
+    //! BEFORE
+    //public RepoInterface<Long, CererePrietenie> createFriendRequestRepository() {
+    public CererePrietenieRepository createFriendRequestRepository() {
         if (tip_persistenta != RepositoryType.DATABASE)
             throw new RepositoryException("Cererile de prietenie merg doar cu DATABASE");
         return new CererePrietenieDbRepository(getRequiredProperty("db.url"),

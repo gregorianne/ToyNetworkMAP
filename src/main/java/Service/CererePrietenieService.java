@@ -3,6 +3,7 @@ package Service;
 import Domain.CererePrietenie;
 import Domain.FriendRequestStatus;
 import Domain.User;
+import Repositories.CererePrietenieRepository;
 import Repositories.RepoInterface;
 import VE.ValidationException;
 import util.observer.Observable;
@@ -14,7 +15,9 @@ import java.util.List;
  * Business rules for friend requests. Observers are notified after every change.
  */
 public class CererePrietenieService extends Observable {
-    private final RepoInterface<Long, CererePrietenie> requestRepo;
+    //! BEFORE
+    //private final RepoInterface<Long, CererePrietenie> requestRepo;
+    private final CererePrietenieRepository requestRepo;
     private final FriendshipService friendshipService;
     private final RepoInterface<Integer, User> userRepo;
 
@@ -23,7 +26,9 @@ public class CererePrietenieService extends Observable {
      * @param friendshipService service that saves the friendships and notifies its observers
      * @param userRepo       repository of users
      */
-    public CererePrietenieService(RepoInterface<Long, CererePrietenie> requestRepo,
+    //! BEFORE
+    //public CererePrietenieService(RepoInterface<Long, CererePrietenie> requestRepo,
+    public CererePrietenieService(CererePrietenieRepository requestRepo,
                                   FriendshipService friendshipService,
                                   RepoInterface<Integer, User> userRepo) {
         this.requestRepo = requestRepo;
@@ -88,10 +93,12 @@ public class CererePrietenieService extends Observable {
      * @return all requests received by the user, with any status
      */
     public List<CererePrietenie> getReceivedRequests(Integer userId) {
-        //TODO findall
-        return requestRepo.findAll().stream()
-                .filter(r -> r.getTo().equals(userId))
-                .toList();
+        //! BEFORE
+        //return requestRepo.findAll().stream()
+        //        .filter(r -> r.getTo().equals(userId))
+        //        .toList();
+        // the database filters with WHERE to_id = ?
+        return requestRepo.findReceivedBy(userId);
     }
 
     private void requireUser(Integer id) {

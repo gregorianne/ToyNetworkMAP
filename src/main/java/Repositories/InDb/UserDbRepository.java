@@ -78,28 +78,28 @@ public class UserDbRepository implements UserPageRepository {
     }
 
     /**
-     * Returneaza un user pe baza liniei preluate din baza de date
-     * @param rs ResultSet al interogarii
-     * @return Obiect User cu datele din rs
-     * @throws SQLException daca datele nu sunt corecte sau altceva a intervenit
-     */
-    /**
-     * Finds a user by username, with a WHERE in the database.
+     * Caută un utilizator după username, cu un WHERE în baza de date.
      *
-     * @param username the username to look for
-     * @return the user, or Optional.empty() if no user has this username
-     * @throws RepositoryException if a database error occurs
+     * @param username   username-ul căutat
+     * @return           utilizatorul, sau Optional.empty() dacă niciun utilizator nu are acest username
+     * @throws RepositoryException   dacă apare o eroare la baza de date
      */
-    @Override
+    @Override                                   // implementează metoda declarată în interfața UserRepository
     public Optional<User> findByUsername(String username) {
         String sql = "SELECT * FROM users WHERE username = ?";
-        try (Connection con = DriverManager.getConnection(url, dbUser, dbPassword);
-             PreparedStatement ps = con.prepareStatement(sql)) {
+
+        // try-with-resources: conexiunea și comanda se închid singure la final, chiar dacă apare o eroare
+        try (Connection con = DriverManager.getConnection(url, dbUser, dbPassword);   // deschide conexiunea
+             PreparedStatement ps = con.prepareStatement(sql)) {                      // pregătește comanda
+
             ps.setString(1, username);
-            try (ResultSet rs = ps.executeQuery()) {
+
+            try (ResultSet rs = ps.executeQuery()) {   // rulează interogarea; rs = rândurile primite
+                // rs.next() trece la primul rând și spune dacă există
                 return rs.next() ? Optional.of(mapRow(rs)) : Optional.empty();
             }
         } catch (SQLException e) {
+            // GUI-ul o afișează cu MessageAlert
             throw new RepositoryException("Eroare la findByUsername din UserDbRepository", e);
         }
     }
