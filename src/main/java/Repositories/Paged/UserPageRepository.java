@@ -1,6 +1,7 @@
 package Repositories.Paged;
 
 import Domain.User;
+import VE.RepositoryException;
 
 import java.util.Optional;
 
@@ -17,4 +18,14 @@ public interface UserPageRepository extends PageRepository<Integer, User> {
      * @return the user, or Optional.empty() if no user has this username
      */
     Optional<User> findByUsername(String username);
+
+    /**
+     * Checks whether a username is already used by another user.
+     *
+     * @param username the username to check
+     * @param exceptId id of a user to ignore (the user being updated); -1 when adding a new user
+     * @return true if another user already has this username
+     * @throws RepositoryException if a database error occurs
+     */
+    boolean usernameTaken(String username, int exceptId);
 }

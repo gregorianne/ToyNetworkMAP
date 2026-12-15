@@ -164,6 +164,26 @@ public class UserDbRepository implements UserPageRepository {
         }
     }
 
+    @Override
+    public boolean usernameTaken(String username, int exceptId) {
+        if (username == null) throw new IllegalArgumentException("username must not be null");
+        String sql = "SELECT EXISTS (SELECT 1 FROM users WHERE username = ? AND id <> ?)";
+        try (Connection con = DriverManager.getConnection(url, dbUser, dbPassword);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, username);
+            ps.setInt(2, exceptId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next(); //singurul rand
+                return rs.getBoolean(1); //true sau folse
+            }
+
+        } catch (SQLException e) {
+            throw new RepositoryException(
+                    "Eroare la usernameTaken din UserDbRepository: " + e.getMessage(), e);
+        }
+    }
+
     /**
      * Sterge un utilizator din baza de date pe baza id-ului
      * @param id id must be not null

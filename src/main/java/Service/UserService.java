@@ -65,13 +65,18 @@ public class UserService extends Observable {
      * @throws ValidationException dacă username-ul există deja sau dacă datele sunt invalide
      */
     public void addUser(String username, String email, String first_name, String last_name) {
-        //TODO findall
-        userRepo.findAll()
-                .stream()
-                .filter(existing -> existing.getUsername().equals(username))
-                .forEach(existing -> {
-                    throw new ValidationException("Username-ul este deja folosit!");
-                });
+        //fixed TO DO findall
+        if (userRepo instanceof UserPageRepository dbuserepo) {
+            if (dbuserepo.usernameTaken(username, -1))
+                throw new ValidationException("Username-ul este deja folosit!");
+        }else{
+            userRepo.findAll()
+                    .stream()
+                    .filter(existing -> existing.getUsername().equals(username))
+                    .forEach(existing -> {
+                        throw new ValidationException("Username-ul este deja folosit!");
+                    });
+        }
 
         User u = new User(username, email, first_name, last_name);
         //# validarea se face direct in in-memory repository
@@ -94,9 +99,15 @@ public class UserService extends Observable {
      */
     public void updateUser(int id, String username, String email, String first_name, String last_name) {
         findUserOrThrow(id);
-        //TODO findall
-        boolean usernameTaken = userRepo.findAll().stream()
-                .anyMatch(existing -> existing.getUsername().equals(username) && existing.getId() != id);
+        //fixed TO DO findall
+        boolean usernameTaken;
+        if (userRepo instanceof UserPageRepository dbuserepo) {
+            usernameTaken = dbuserepo.usernameTaken(username, id);
+        }
+        else {
+            usernameTaken = userRepo.findAll().stream()
+                    .anyMatch(existing -> existing.getUsername().equals(username) && existing.getId() != id);
+        }
         if (usernameTaken)
             throw new ValidationException("Username-ul este deja folosit!");
 
