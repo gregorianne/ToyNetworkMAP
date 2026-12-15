@@ -3,7 +3,7 @@ package Repositories.InDb;
 import Domain.Friendship;
 import Domain.Tuple;
 import Domain.User;
-import Domain.UserStat;
+import Domain.rapoarte.UserStat;
 import Repositories.FriendshipReportRepository;
 import Repositories.Paged.FriendsPageRepository;
 import Repositories.RepoInterface;

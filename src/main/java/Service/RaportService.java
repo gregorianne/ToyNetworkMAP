@@ -3,15 +3,16 @@ package Service;
 import Domain.CererePrietenie;
 import Domain.FriendRequestStatus;
 import Domain.Friendship;
-import Domain.IstoricItem;
-import Domain.LunaStat;
-import Domain.StatusStat;
-import Domain.Sugestie;
+import Domain.rapoarte.IstoricItem;
+import Domain.rapoarte.LunaStat;
+import Domain.rapoarte.StatusStat;
+import Domain.rapoarte.Sugestie;
 import Domain.Tuple;
 import Domain.User;
-import Domain.UserStat;
+import Domain.rapoarte.UserStat;
 import Repositories.CererePrietenieRepository;
 import Repositories.FriendshipReportRepository;
+import Repositories.Paged.UserPageRepository;
 import Repositories.RepoInterface;
 import VE.ValidationException;
 
@@ -23,6 +24,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
@@ -74,16 +76,26 @@ public class RaportService {
         LocalDateTime start = from.atStartOfDay();
         LocalDateTime end = to.plusDays(1).atStartOfDay();
 
-        Stream<IstoricItem> prietenii = friendshipsOf(List.of(userId)).stream()
+        List<Friendship> prieteniiPerioadei = friendshipsOf(List.of(userId)).stream()
                 .filter(f -> inPeriod(f.getDateOfFriendship(), start, end))
-                .map(f -> new IstoricItem(f.getDateOfFriendship(), "Prietenie",
-                        findUser(otherEnd(f, userId)), null));
-
-        Stream<IstoricItem> cereri = requestRepo.findByUser(userId).stream()
+                .toList();
+        List<CererePrietenie> cereriPerioadei = requestRepo.findByUser(userId).stream()
                 .filter(c -> inPeriod(c.getDate(), start, end))
+                .toList();
+
+        // all the other users of the period, loaded with one query
+        Map<Integer, User> users = findUsers(Stream.concat(
+                        prieteniiPerioadei.stream().map(f -> otherEnd(f, userId)),
+                        cereriPerioadei.stream().map(c -> c.getFrom() == userId ? c.getTo() : c.getFrom()))
+                .collect(Collectors.toSet()));
+
+        Stream<IstoricItem> prietenii = prieteniiPerioadei.stream()
+                .map(f -> new IstoricItem(f.getDateOfFriendship(), "Prietenie",
+                        users.get(otherEnd(f, userId)), null));
+        Stream<IstoricItem> cereri = cereriPerioadei.stream()
                 .map(c -> c.getFrom() == userId
-                        ? new IstoricItem(c.getDate(), "Cerere trimisa", findUser(c.getTo()), c.getStatus())
-                        : new IstoricItem(c.getDate(), "Cerere primita", findUser(c.getFrom()), c.getStatus()));
+                        ? new IstoricItem(c.getDate(), "Cerere trimisa", users.get(c.getTo()), c.getStatus())
+                        : new IstoricItem(c.getDate(), "Cerere primita", users.get(c.getFrom()), c.getStatus()));
 
         return Stream.concat(prietenii, cereri)
                 .sorted(Comparator.comparing(IstoricItem::data))
@@ -110,11 +122,12 @@ public class RaportService {
                     .toList();
 
         // MEMORY / FILE: every friendship gives one point to each of its two users
-        return friendshipRepo.stream()
+        Map<Integer, Long> counts = friendshipRepo.stream()
                 .flatMap(f -> Stream.of(f.getIdUser1(), f.getIdUser2()))
-                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
-                .entrySet().stream()
-                .map(e -> new UserStat(findUser(e.getKey()), e.getValue()))
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+        Map<Integer, User> users = findUsers(counts.keySet());
+        return counts.entrySet().stream()
+                .map(e -> new UserStat(users.get(e.getKey()), e.getValue()))
                 .sorted(order)
                 .limit(n)
                 .toList();
@@ -135,7 +148,7 @@ public class RaportService {
         Set<Integer> prieteni = friendIdsOf(userId);
 
         // only the friendships of the user's friends are loaded, not the whole table
-        return friendshipsOf(prieteni).stream()
+        List<Map.Entry<Integer, Long>> top = friendshipsOf(prieteni).stream()
                 // the end that is not the friend; if both ends are friends, the filter drops it
                 .map(f -> prieteni.contains(f.getIdUser1()) ? f.getIdUser2() : f.getIdUser1())
                 .filter(id -> id != userId && !prieteni.contains(id))
@@ -144,7 +157,12 @@ public class RaportService {
                 .sorted(Map.Entry.<Integer, Long>comparingByValue().reversed()
                         .thenComparing(Map.Entry.comparingByKey()))
                 .limit(limit)
-                .map(e -> new Sugestie(findUser(e.getKey()), e.getValue()))
+                .toList();
+
+        // the suggested users, loaded with one query
+        Map<Integer, User> users = findUsers(top.stream().map(Map.Entry::getKey).toList());
+        return top.stream()
+                .map(e -> new Sugestie(users.get(e.getKey()), e.getValue()))
                 .toList();
     }
 
@@ -206,6 +224,18 @@ public class RaportService {
 
     private static boolean inPeriod(LocalDateTime moment, LocalDateTime start, LocalDateTime end) {
         return !moment.isBefore(start) && moment.isBefore(end);
+    }
+
+    /**
+     * Loads several users at once: one query for a database repository.
+     */
+    private Map<Integer, User> findUsers(Collection<Integer> ids) {
+        if (userRepo instanceof UserPageRepository dbRepo)
+            return dbRepo.findByIds(ids);
+        return ids.stream()
+                .map(userRepo::findOne)
+                .flatMap(Optional::stream)
+                .collect(Collectors.toMap(User::getId, Function.identity()));
     }
 
     private User findUser(int id) {

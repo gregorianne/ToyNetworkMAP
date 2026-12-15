@@ -3,6 +3,8 @@ package Repositories.Paged;
 import Domain.User;
 import VE.RepositoryException;
 
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -36,4 +38,13 @@ public interface UserPageRepository extends PageRepository<Integer, User> {
      * @throws RepositoryException if a database error occurs
      */
     int maxId();
+
+    /**
+     * Finds several users with a single query.
+     *
+     * @param ids ids of the users
+     * @return the users found, by id (ids with no user are missing from the map)
+     * @throws RepositoryException if a database error occurs
+     */
+    Map<Integer, User> findByIds(Collection<Integer> ids);
 }

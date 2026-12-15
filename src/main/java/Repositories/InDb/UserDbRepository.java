@@ -9,7 +9,10 @@ import VE.Validator;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -101,6 +104,35 @@ public class UserDbRepository implements UserPageRepository {
         } catch (SQLException e) {
             // GUI-ul o afișează cu MessageAlert
             throw new RepositoryException("Eroare la findByUsername din UserDbRepository", e);
+        }
+    }
+
+    /**
+     * Finds several users with a single query; the ids are sent as one SQL array.
+     *
+     * @param ids ids of the users (must not be null)
+     * @return the users found, by id (an empty map if ids is empty)
+     * @throws IllegalArgumentException if ids is null
+     * @throws RepositoryException if a database error occurs
+     */
+    @Override
+    public Map<Integer, User> findByIds(Collection<Integer> ids) {
+        if (ids == null) throw new IllegalArgumentException("ids must not be null");
+        Map<Integer, User> users = new HashMap<>();
+        if (ids.isEmpty()) return users;
+        String sql = "SELECT * FROM users WHERE id = ANY(?)";
+        try (Connection con = DriverManager.getConnection(url, dbUser, dbPassword);
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setArray(1, con.createArrayOf("bigint", ids.stream().map(Integer::longValue).toArray()));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    User u = mapRow(rs);
+                    users.put(u.getId(), u);
+                }
+            }
+            return users;
+        } catch (SQLException e) {
+            throw new RepositoryException("Eroare la findByIds din UserDbRepository", e);
         }
     }
 
